@@ -1,0 +1,19 @@
+# Librerías
+node_modules/
+dist/
+venv/
+.venv/
+__pycache__/
+
+# Claves
+.env
+.env.*
+!.env.example
+
+# Datos de pacientes
+*.xlsx
+*.xls
+*.csv
+*.backup
+*.dump
+
