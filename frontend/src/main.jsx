@@ -1,167 +1,32 @@
-import { useState, useEffect } from 'react';
-import { createRoot } from 'react-dom/client';
-import './styles.css';
-import TarjetaGestion from './components/TarjetaGestion.jsx';
-import HistorialOrden from './components/HistorialOrden.jsx';
-import OtrasOrdenes from './components/OtrasOrdenes.jsx';
-import Login from './components/Login.jsx';
+import { useState, useEffect } from "react";
+import { createRoot } from "react-dom/client";
+import "./styles.css";
+import TarjetaGestion from "./components/TarjetaGestion.jsx";
+import HistorialOrden from "./components/HistorialOrden.jsx";
+import OtrasOrdenes from "./components/OtrasOrdenes.jsx";
+import Login from "./components/Login.jsx";
+import { ordenesIniciales, historialInicial } from "./datos/ejemplos.js";
+import {
+  ESTADOS,
+  SERVICIOS,
+  CAMPOS_GESTION,
+  infoEstado,
+  grupoDe,
+  verFecha,
+} from "./datos/listas.js";
 
-// Datos inventados, solo para ver el diseño
-const ordenesIniciales = [
-  {
-    id: 1,
-    pacienteId: 1,
-    paciente: "Paciente Prueba 1",
-    examen: "Ecografía",
-    fecha: "05/12/2026",
-    estado: "Pendiente",
-    fechaCita: "",
-    lugar: "",
-    personaNotificada: "",
-    medioContacto: "",
-    gestionadoPor: "",
-    observaciones: "",
-    motivo: "",
-  },
-  {
-    id: 2,
-    pacienteId: 2,
-    paciente: "Paciente Prueba 2",
-    examen: "Resonancia",
-    fecha: "07/12/2026",
-    estado: "Programada",
-    fechaCita: "2026-12-10T08:30",
-    lugar: "Clínica Norte",
-    personaNotificada: "Familiar",
-    medioContacto: "Teléfono",
-    gestionadoPor: "Johan",
-    observaciones: "Llevar orden impresa.",
-    motivo: "",
-  },
-  {
-    id: 3,
-    pacienteId: 3,
-    paciente: "Paciente Prueba 3",
-    examen: "Radiografía",
-    fecha: "28/11/2026",
-    estado: "Realizada",
-    fechaCita: "2026-11-29T10:00",
-    lugar: "Centro de imágenes",
-    personaNotificada: "Paciente",
-    medioContacto: "WhatsApp",
-    gestionadoPor: "Johan",
-    observaciones: "",
-    motivo: "",
-  },
-  {
-    id: 4,
-    pacienteId: 4,
-    paciente: "Paciente Prueba 4",
-    examen: "Tomografía",
-    fecha: "01/12/2026",
-    estado: "Cancelada",
-    fechaCita: "",
-    lugar: "",
-    personaNotificada: "Paciente",
-    medioContacto: "Teléfono",
-    gestionadoPor: "Johan",
-    observaciones: "",
-    motivo: "El paciente ya se lo hizo por otro lado.",
-  },
-  {
-    id: 5,
-    pacienteId: 1,
-    paciente: "Paciente Prueba 1",
-    examen: "Laboratorio clínico",
-    fecha: "09/12/2026",
-    estado: "Pendiente",
-    fechaCita: "",
-    lugar: "",
-    personaNotificada: "",
-    medioContacto: "",
-    gestionadoPor: "",
-    observaciones: "",
-    motivo: "",
-  },
-  {
-    id: 6,
-    pacienteId: 2,
-    paciente: "Paciente Prueba 2",
-    examen: "Consulta de control",
-    fecha: "12/12/2026",
-    estado: "Pendiente",
-    fechaCita: "",
-    lugar: "",
-    personaNotificada: "",
-    medioContacto: "",
-    gestionadoPor: "",
-    observaciones: "",
-    motivo: "",
-  },
+// Las 3 tarjetas que filtran la tabla (la de "Total" solo cuenta)
+const GRUPOS = [
+  { id: "sin", nombre: "Sin gestión", color: "red" },
+  { id: "gestion", nombre: "En gestión", color: "orange" },
+  { id: "cerradas", nombre: "Cerradas", color: "green" },
 ];
-
-// Historial inventado para ver cómo se ve
-const historialInicial = [
-  {
-    id: 101,
-    ordenId: 2,
-    fecha: "30/11/2026 10:15",
-    cambio: "Estado: Pendiente → Programada",
-    usuario: "Johan",
-  },
-  {
-    id: 102,
-    ordenId: 2,
-    fecha: "30/11/2026 10:15",
-    cambio: "Lugar: (vacío) → Clínica Norte",
-    usuario: "Johan",
-  },
-  {
-    id: 103,
-    ordenId: 3,
-    fecha: "29/11/2026 16:40",
-    cambio: "Estado: Programada → Realizada",
-    usuario: "Johan",
-  },
-];
-
-const tarjetas = [
-  { estado: "Pendiente", color: "orange" },
-  { estado: "Programada", color: "blue" },
-  { estado: "Realizada", color: "green" },
-  { estado: "Cancelada", color: "red" },
-];
-
-const colorEstado = {
-  Pendiente: "middle",
-  Programada: "early",
-  Realizada: "",
-  Cancelada: "late",
-};
-
-// Nombres bonitos de cada campo, para escribir el historial
-const ETIQUETAS = {
-  estado: "Estado",
-  fechaCita: "Fecha y hora de la cita",
-  lugar: "Lugar",
-  personaNotificada: "Persona notificada",
-  medioContacto: "Medio de contacto",
-  gestionadoPor: "Gestionado por",
-  observaciones: "Observaciones",
-  motivo: "Motivo de la cancelación",
-};
 
 // Convierte un valor en texto corto para el historial
 function ver(valor) {
   if (!valor) return "(vacío)";
   const texto = String(valor).replace("T", " ");
   return texto.length > 40 ? texto.slice(0, 40) + "…" : texto;
-}
-
-// Pasa '05/12/2026' a '2026-12-05' para poder comparar fechas de verdad
-function fechaISO(f) {
-  const [dia, mes, anio] = f.split("/");
-  return `${anio}-${mes}-${dia}`;
 }
 
 // Quita tildes y mayúsculas, para que "ecografia" encuentre "Ecografía"
@@ -179,7 +44,9 @@ function Panel({ onSalir }) {
   const [seleccionadaId, setSeleccionadaId] = useState(null);
 
   // Filtros
-  const [estadoFiltro, setEstadoFiltro] = useState(""); // '' = todos los estados
+  const [grupoFiltro, setGrupoFiltro] = useState(""); // '' = todos
+  const [estadoFiltro, setEstadoFiltro] = useState("");
+  const [servicioFiltro, setServicioFiltro] = useState("");
   const [busqueda, setBusqueda] = useState("");
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
@@ -189,23 +56,29 @@ function Panel({ onSalir }) {
 
   // Las órdenes que se ven en la tabla, según los filtros
   const visibles = ordenes.filter((o) => {
+    if (grupoFiltro && grupoDe(o) !== grupoFiltro) return false;
     if (estadoFiltro && o.estado !== estadoFiltro) return false;
+    if (servicioFiltro && o.servicio !== servicioFiltro) return false;
     if (busqueda.trim()) {
-      const texto = limpiar(`${o.paciente} ${o.examen}`);
+      const texto = limpiar(
+        [o.paciente, o.documento, o.examen, o.tipoOrden, o.medico].join(" "),
+      );
       if (!texto.includes(limpiar(busqueda.trim()))) return false;
     }
-    const f = fechaISO(o.fecha);
-    if (desde && f < desde) return false;
-    if (hasta && f > hasta) return false;
+    if (desde && o.fechaEgreso < desde) return false;
+    if (hasta && o.fechaEgreso > hasta) return false;
     return true;
   });
 
-  const hayFiltros = estadoFiltro || busqueda || desde || hasta;
+  const hayFiltros =
+    grupoFiltro || estadoFiltro || servicioFiltro || busqueda || desde || hasta;
   const seleccionadaOculta =
     seleccionada && !visibles.some((o) => o.id === seleccionada.id);
 
   function limpiarFiltros() {
+    setGrupoFiltro("");
     setEstadoFiltro("");
+    setServicioFiltro("");
     setBusqueda("");
     setDesde("");
     setHasta("");
@@ -216,11 +89,11 @@ function Panel({ onSalir }) {
     const antes = ordenes.find((o) => o.id === id);
 
     // Comparamos lo de antes con lo nuevo y armamos una línea por cada cambio
-    const cambios = Object.keys(ETIQUETAS)
+    const cambios = Object.keys(CAMPOS_GESTION)
       .filter((campo) => (antes[campo] || "") !== (datos[campo] || ""))
       .map(
         (campo) =>
-          `${ETIQUETAS[campo]}: ${ver(antes[campo])} → ${ver(datos[campo])}`,
+          `${CAMPOS_GESTION[campo]}: ${ver(antes[campo])} → ${ver(datos[campo])}`,
       );
 
     setOrdenes((lista) =>
@@ -286,39 +159,67 @@ function Panel({ onSalir }) {
             </div>
           </div>
 
-          {/* Tarjetas de estado: ahora son botones que filtran la tabla */}
+          {/* Tarjetas: la primera solo cuenta, las otras 3 filtran la tabla */}
           <section className="kpis">
-            {tarjetas.map((t) => (
+            <div className="kpi blue">
+              <div className="kpi-top">Total de órdenes</div>
+              <strong>{ordenes.length}</strong>
+            </div>
+            {GRUPOS.map((g) => (
               <button
-                key={t.estado}
-                className={`kpi ${t.color}${estadoFiltro === t.estado ? " activa" : ""}`}
-                aria-pressed={estadoFiltro === t.estado}
-                onClick={() =>
-                  setEstadoFiltro(estadoFiltro === t.estado ? "" : t.estado)
-                }
+                key={g.id}
+                className={`kpi ${g.color}${grupoFiltro === g.id ? " activa" : ""}`}
+                aria-pressed={grupoFiltro === g.id}
+                onClick={() => setGrupoFiltro(grupoFiltro === g.id ? "" : g.id)}
               >
-                <div className="kpi-top">{t.estado}</div>
-                <strong>
-                  {ordenes.filter((o) => o.estado === t.estado).length}
-                </strong>
+                <div className="kpi-top">{g.nombre}</div>
+                <strong>{ordenes.filter((o) => grupoDe(o) === g.id).length}</strong>
               </button>
             ))}
           </section>
 
-          {/* Filtros: buscador y fechas */}
+          {/* Filtros: buscador, estado, servicio y fechas de egreso */}
           <section className="card filtros-card">
             <div className="filtros-fila">
               <label className="campo buscar">
                 <span>Buscar</span>
                 <input
                   type="text"
-                  placeholder="Nombre del paciente o examen..."
+                  placeholder="Paciente, documento, examen, médico..."
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                 />
               </label>
               <label className="campo">
-                <span>Fecha desde</span>
+                <span>Estado</span>
+                <select
+                  value={estadoFiltro}
+                  onChange={(e) => setEstadoFiltro(e.target.value)}
+                >
+                  <option value="">Todos</option>
+                  {ESTADOS.map((e) => (
+                    <option key={e.nombre} value={e.nombre}>
+                      {e.nombre}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="campo">
+                <span>Servicio</span>
+                <select
+                  value={servicioFiltro}
+                  onChange={(e) => setServicioFiltro(e.target.value)}
+                >
+                  <option value="">Todos</option>
+                  {SERVICIOS.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="campo">
+                <span>Egreso desde</span>
                 <input
                   type="date"
                   value={desde}
@@ -326,7 +227,7 @@ function Panel({ onSalir }) {
                 />
               </label>
               <label className="campo">
-                <span>Fecha hasta</span>
+                <span>Egreso hasta</span>
                 <input
                   type="date"
                   value={hasta}
@@ -337,7 +238,6 @@ function Panel({ onSalir }) {
             <div className="filtros-pie">
               <span>
                 Mostrando {visibles.length} de {ordenes.length} órdenes
-                {estadoFiltro ? ` · Estado: ${estadoFiltro}` : ""}
               </span>
               <button
                 className="button subtle"
@@ -358,39 +258,56 @@ function Panel({ onSalir }) {
                 <thead>
                   <tr>
                     <th>Paciente</th>
-                    <th>Examen</th>
-                    <th>Fecha</th>
+                    <th>Teléfono</th>
+                    <th>Orden</th>
+                    <th>Unidad</th>
+                    <th>Médico</th>
+                    <th>Egreso</th>
                     <th>Estado</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibles.length === 0 && (
                     <tr>
-                      <td colSpan={4} className="sin-resultados">
+                      <td colSpan={7} className="sin-resultados">
                         No hay órdenes con esos filtros.
                       </td>
                     </tr>
                   )}
-                  {visibles.map((o) => (
-                    <tr
-                      key={o.id}
-                      className={
-                        o.id === seleccionadaId
-                          ? "fila-seleccionada"
-                          : "fila-clic"
-                      }
-                      onClick={() => setSeleccionadaId(o.id)}
-                    >
-                      <td>{o.paciente}</td>
-                      <td>{o.examen}</td>
-                      <td>{o.fecha}</td>
-                      <td>
-                        <span className={`time-badge ${colorEstado[o.estado]}`}>
-                          {o.estado}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                  {visibles.map((o) => {
+                    const estado = infoEstado(o.estado);
+                    return (
+                      <tr
+                        key={o.id}
+                        className={
+                          o.id === seleccionadaId
+                            ? "fila-seleccionada"
+                            : "fila-clic"
+                        }
+                        onClick={() => setSeleccionadaId(o.id)}
+                      >
+                        <td>
+                          <b>{o.paciente}</b>
+                          <span className="celda-sub">
+                            {o.tipoDocumento} {o.documento}
+                          </span>
+                        </td>
+                        <td>{o.telefono}</td>
+                        <td>
+                          {o.examen}
+                          <span className="celda-sub">{o.tipoOrden}</span>
+                        </td>
+                        <td>{o.unidad}</td>
+                        <td>{o.medico}</td>
+                        <td>{verFecha(o.fechaEgreso)}</td>
+                        <td>
+                          <span className={`time-badge ${estado.clase}`}>
+                            {estado.nombre}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
@@ -405,7 +322,6 @@ function Panel({ onSalir }) {
           <TarjetaGestion
             key={seleccionadaId}
             orden={seleccionada}
-            claseEstado={seleccionada ? colorEstado[seleccionada.estado] : ""}
             onGuardar={guardarGestion}
           />
 
@@ -414,7 +330,6 @@ function Panel({ onSalir }) {
             <OtrasOrdenes
               orden={seleccionada}
               ordenes={ordenes}
-              colorEstado={colorEstado}
               onSeleccionar={setSeleccionadaId}
             />
           </div>
@@ -426,22 +341,22 @@ function Panel({ onSalir }) {
 
 function App() {
   // 'cargando' | 'si' | 'no'
-  const [sesion, setSesion] = useState('cargando');
+  const [sesion, setSesion] = useState("cargando");
 
   // Al abrir la página, preguntamos al backend si ya hay sesión
   useEffect(() => {
-    fetch('/api/yo')
-      .then((r) => setSesion(r.ok ? 'si' : 'no'))
-      .catch(() => setSesion('no'));
+    fetch("/api/yo")
+      .then((r) => setSesion(r.ok ? "si" : "no"))
+      .catch(() => setSesion("no"));
   }, []);
 
   async function salir() {
-    await fetch('/api/logout', { method: 'POST' });
-    setSesion('no');
+    await fetch("/api/logout", { method: "POST" });
+    setSesion("no");
   }
 
-  if (sesion === 'cargando') return null;
-  if (sesion === 'no') return <Login onEntrar={() => setSesion('si')} />;
+  if (sesion === "cargando") return null;
+  if (sesion === "no") return <Login onEntrar={() => setSesion("si")} />;
   return <Panel onSalir={salir} />;
 }
 

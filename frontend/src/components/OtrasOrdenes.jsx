@@ -1,4 +1,6 @@
-export default function OtrasOrdenes({ orden, ordenes, colorEstado, onSeleccionar }) {
+import { infoEstado, verFecha } from '../datos/listas.js';
+
+export default function OtrasOrdenes({ orden, ordenes, onSeleccionar }) {
   // Las otras órdenes del mismo paciente (sin contar la que está elegida)
   const otras = orden
     ? ordenes.filter((o) => o.pacienteId === orden.pacienteId && o.id !== orden.id)
@@ -22,16 +24,27 @@ export default function OtrasOrdenes({ orden, ordenes, colorEstado, onSelecciona
         <div className="table-scroll otras-tabla">
           <table>
             <thead>
-              <tr><th>Examen</th><th>Fecha</th><th>Estado</th></tr>
+              <tr>
+                <th>Orden</th>
+                <th>Tipo</th>
+                <th>Egreso</th>
+                <th>Estado</th>
+              </tr>
             </thead>
             <tbody>
-              {otras.map((o) => (
-                <tr key={o.id} className="fila-clic" onClick={() => onSeleccionar(o.id)}>
-                  <td>{o.examen}</td>
-                  <td>{o.fecha}</td>
-                  <td><span className={`time-badge ${colorEstado[o.estado]}`}>{o.estado}</span></td>
-                </tr>
-              ))}
+              {otras.map((o) => {
+                const estado = infoEstado(o.estado);
+                return (
+                  <tr key={o.id} className="fila-clic" onClick={() => onSeleccionar(o.id)}>
+                    <td>{o.examen}</td>
+                    <td>{o.tipoOrden}</td>
+                    <td>{verFecha(o.fechaEgreso)}</td>
+                    <td>
+                      <span className={`time-badge ${estado.clase}`}>{estado.nombre}</span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -2381,3 +2381,77 @@ tbody > tr.fila-seleccionada td {
   font-size: 12px;
 }
 
+/* ===== Paso B: datos del paciente y formulario completo ===== */
+.celda-sub {
+  display: block;
+  font-size: 9px;
+  color: #8d87a1;
+  margin-top: 3px;
+}
+td b {
+  font-weight: 600;
+  color: #3a2e60;
+}
+tbody > tr.fila-seleccionada td b {
+  color: #245658;
+}
+.datos-orden {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 22px;
+  padding: 16px 20px;
+  background: #f4f8f9;
+  border-bottom: 1px solid #e6efee;
+}
+.datos-orden span {
+  display: block;
+  font-size: 9px;
+  font-weight: 600;
+  color: #87829c;
+  margin-bottom: 4px;
+}
+.datos-orden b {
+  font-size: 11px;
+  font-weight: 550;
+  color: #3a2e60;
+  word-break: break-word;
+}
+.gestion-titulo {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: #3a2e60;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid #e8f0f0;
+}
+.gestion-grid > .gestion-titulo:first-child {
+  border-top: 0;
+  padding-top: 0;
+  margin-top: 0;
+}
+.campo-con-boton {
+  display: flex;
+  gap: 8px;
+}
+.campo-con-boton input {
+  flex: 1;
+}
+.aviso-ya-no {
+  margin: 14px 20px 0;
+  padding: 11px 14px;
+  border: 1px solid #f0dcb8;
+  border-radius: 8px;
+  background: #fff1de;
+  color: #8a6118;
+  font-size: 11px;
+}
+@media (max-width: 1000px) {
+  .datos-orden {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .datos-orden {
+    grid-template-columns: 1fr;
+  }
+}
