@@ -17,35 +17,37 @@ export const ESTADOS = [
 
 export const SIN_GESTION = 'Sin gestión';
 
-export const MEDIOS_LLEGADA = ['WhatsApp', 'Correo'];
-
 export const GESTORAS = ['Karen Timotee', 'Shirly Pachajoa'];
 
-export const IPS_PRIMARIAS = [
-  'Cámbulos',
-  'Buenaventura',
-  'Ser Salud',
-  'Nororiente',
-  'Yumbo',
-  'Palmira',
-  'Jamundí',
-  'Río Cauca',
-  'CIS Emcali',
-];
+export const PARENTESCOS = ['Madre', 'Padre', 'Hija', 'Hermano', 'Paciente', 'Otro'];
 
-export const PARENTESCOS = ['Madre', 'Padre', 'Hija', 'Hermano', 'Paciente'];
-
-// EJEMPLOS: cámbialas por las frases reales de la tabla observacion_llamada
+// Las 11 frases reales del Excel de la enfermera
 export const OBSERVACIONES_LLAMADA = [
-  'Contesta y confirma la cita',
-  'No contesta',
-  'Número equivocado',
-  'Teléfono apagado',
-  'Se deja mensaje',
-  'Solicita llamar más tarde',
-  'Ya tiene la cita agendada',
-  'Rechaza la cita',
+  'Pendiente agendamiento por IPS',
+  'Refiere entender y aceptar',
+  'Paciente informado(a) por WhatsApp',
+  'Servicio informado por correo',
+  'No fue posible obtener comunicación',
+  'Paciente solicita cita',
+  'Cita informada por IPS',
+  'Paciente informado(a) por IPS',
+  'Paciente falleció',
+  'Paciente informado(a) presencial en SIAU',
+  'Paciente informado(a) por post QX',
 ];
+
+// Frases con regla especial
+export const FRASE_FALLIDA = 'No fue posible obtener comunicación';
+export const FRASE_IPS = 'Pendiente agendamiento por IPS';
+export const ESTADO_IPS = 'REPORTE / IPS';
+
+// Estado que se sugiere según la frase (la enfermera lo puede cambiar)
+export function estadoSugerido(frase) {
+  if (!frase) return '';
+  if (frase === FRASE_FALLIDA) return 'INCOMPLETO';
+  if (frase === FRASE_IPS) return ESTADO_IPS;
+  return 'RESUELTO / CNC';
+}
 
 // Los 6 servicios que se gestionan
 export const SERVICIOS = [
@@ -61,20 +63,12 @@ export const SERVICIOS = [
 // Sirve para armar el formulario vacío y para escribir el historial.
 export const CAMPOS_GESTION = {
   estado: 'Estado',
-  fechaSolicitud: 'Fecha y hora de la solicitud',
-  medioLlegada: 'Medio por el que llega',
-  ipsPrimaria: 'IPS primaria',
-  solicitudEspecialidad: 'Solicitud de especialidad',
   gestionadoPor: 'Gestionado por',
-  fechaTramite: 'Fecha y hora del trámite',
   respuestaTramite: 'Respuesta del trámite',
-  citaFecha: 'Fecha de la cita',
-  citaHora: 'Hora de la cita',
-  citaMedico: 'Médico de la cita',
-  citaLugar: 'Lugar de la cita',
+  seLlamo: '¿Se llamó?',
   llamadaPor: 'Quién realiza la llamada',
-  llamadaFecha: 'Fecha y hora de la llamada',
-  llamadaTiempo: 'Tiempo de la llamada',
+  llamadaFecha: 'Fecha de la llamada',
+  llamadaTiempo: 'Tiempo de la llamada (mm:ss)',
   llamadaRecibe: 'Quién recibe la llamada',
   llamadaNombre: 'Nombre de quien recibe',
   llamadaObs: 'Observación de la llamada',
@@ -106,9 +100,10 @@ export function verFecha(iso) {
   return `${dia}/${mes}/${anio}`;
 }
 
-// Hora actual en el formato que entiende <input type="datetime-local">
-export function ahoraLocal() {
+
+// Fecha de hoy (sin hora) en el formato que entiende <input type="date">
+export function hoyLocal() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }

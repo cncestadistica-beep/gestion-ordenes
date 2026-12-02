@@ -5,6 +5,7 @@ import TarjetaGestion from "./components/TarjetaGestion.jsx";
 import HistorialOrden from "./components/HistorialOrden.jsx";
 import OtrasOrdenes from "./components/OtrasOrdenes.jsx";
 import Login from "./components/Login.jsx";
+import { descargarExcel } from "./utilidades/excel.js";
 import { ordenesIniciales, historialInicial } from "./datos/ejemplos.js";
 import {
   ESTADOS,
@@ -50,6 +51,7 @@ function Panel({ onSalir }) {
   const [busqueda, setBusqueda] = useState("");
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
+  const [bajando, setBajando] = useState(false);
 
   const seleccionada = ordenes.find((o) => o.id === seleccionadaId);
   const historialDeEsta = historial.filter((h) => h.ordenId === seleccionadaId);
@@ -82,6 +84,18 @@ function Panel({ onSalir }) {
     setBusqueda("");
     setDesde("");
     setHasta("");
+  }
+
+    // Baja a Excel lo que se ve ahora en la tabla (con los filtros puestos)
+  async function bajarExcel() {
+    setBajando(true);
+    try {
+      await descargarExcel(visibles, historial);
+    } catch (e) {
+      console.error(e);
+      alert("No se pudo crear el Excel. Abre la consola (F12) para ver el error.");
+    }
+    setBajando(false);
   }
 
   // Por ahora "guardar" solo cambia los datos en pantalla (no hay base de datos)
@@ -155,8 +169,13 @@ function Panel({ onSalir }) {
               <button className="button" onClick={onSalir}>
                 Cerrar sesión
               </button>
-              <button className="button primary">Descargar Excel</button>
-            </div>
+              <button
+                className="button primary"
+                onClick={bajarExcel}
+                disabled={bajando || visibles.length === 0}
+              >
+                {bajando ? "Creando..." : `Descargar Excel (${visibles.length})`}
+              </button>            </div>
           </div>
 
           {/* Tarjetas: la primera solo cuenta, las otras 3 filtran la tabla */}
