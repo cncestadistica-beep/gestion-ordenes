@@ -517,7 +517,7 @@ main {
 }
 .kpis {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 15px;
   margin-bottom: 29px;
 }
@@ -2454,4 +2454,33 @@ tbody > tr.fila-seleccionada td b {
   .datos-orden {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Semáforo de las tarjetas (Paso 2) ---------- */
+.kpi.semaforo-verde {
+  border-left: 5px solid #2e9b6a;
+}
+.kpi.semaforo-amarillo {
+  border-left: 5px solid #d9a21b;
+}
+.kpi.semaforo-rojo {
+  border-left: 5px solid #bc6150;
+}
+.kpi.semaforo-rojo > strong {
+  color: #a75443;
+}
+
+.kpi-espera {
+  font-size: 11px;
+  color: #716b88;
+  margin-top: 2px;
+}
+.kpi.semaforo-rojo .kpi-espera:last-child {
+  color: #a75443;
+  font-weight: 600;
+}
+
+/* Botón de copiar la llamada (Paso 3) */
+.copiar-llamada {
+  padding: 12px 18px 16px;
 }

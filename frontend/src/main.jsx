@@ -12,21 +12,17 @@ import {
   SERVICIOS,
   CAMPOS_GESTION,
   infoEstado,
-  grupoDe,
   verFecha,
+  TARJETAS,
+  DIAS_TARDE,
+  enTarjeta,
+  resumenTarjeta,
 } from "./datos/listas.js";
-
-// Las 3 tarjetas que filtran la tabla (la de "Total" solo cuenta)
-const GRUPOS = [
-  { id: "sin", nombre: "Sin gestión", color: "red" },
-  { id: "gestion", nombre: "En gestión", color: "orange" },
-  { id: "cerradas", nombre: "Cerradas", color: "green" },
-];
 
 // Convierte un valor en texto corto para el historial
 function ver(valor) {
   if (!valor) return "(vacío)";
-  const texto = String(valor).replace("T", " ");
+const texto = String(valor).replace(/^(\d{4}-\d{2}-\d{2})T/, "$1 ");
   return texto.length > 40 ? texto.slice(0, 40) + "…" : texto;
 }
 
@@ -58,7 +54,10 @@ function Panel({ onSalir }) {
 
   // Las órdenes que se ven en la tabla, según los filtros
   const visibles = ordenes.filter((o) => {
-    if (grupoFiltro && grupoDe(o) !== grupoFiltro) return false;
+    if (grupoFiltro) {
+      const tarjeta = TARJETAS.find((t) => t.id === grupoFiltro);
+      if (!enTarjeta(o, tarjeta)) return false;
+    }
     if (estadoFiltro && o.estado !== estadoFiltro) return false;
     if (servicioFiltro && o.servicio !== servicioFiltro) return false;
     if (busqueda.trim()) {
@@ -86,14 +85,16 @@ function Panel({ onSalir }) {
     setHasta("");
   }
 
-    // Baja a Excel lo que se ve ahora en la tabla (con los filtros puestos)
+  // Baja a Excel lo que se ve ahora en la tabla (con los filtros puestos)
   async function bajarExcel() {
     setBajando(true);
     try {
       await descargarExcel(visibles, historial);
     } catch (e) {
       console.error(e);
-      alert("No se pudo crear el Excel. Abre la consola (F12) para ver el error.");
+      alert(
+        "No se pudo crear el Excel. Abre la consola (F12) para ver el error.",
+      );
     }
     setBajando(false);
   }
@@ -120,7 +121,7 @@ function Panel({ onSalir }) {
         timeStyle: "short",
       });
       const nuevas = cambios.map((texto, i) => ({
-        id: Date.now() + i,
+        id: `${Date.now()}-${id}-${i}`,
         ordenId: id,
         fecha: ahora,
         cambio: texto,
@@ -131,6 +132,24 @@ function Panel({ onSalir }) {
     }
   }
 
+  // Copia los datos de la llamada de una orden a otras del mismo paciente.
+  // NO copia el estado ni las observaciones.
+  function copiarLlamada(idOrigen, idsDestino) {
+    const origen = ordenes.find((o) => o.id === idOrigen);
+    const llamada = {
+      seLlamo: "Sí",
+      llamadaPor: origen.llamadaPor,
+      llamadaFecha: origen.llamadaFecha,
+      llamadaTiempo: origen.llamadaTiempo,
+      llamadaRecibe: origen.llamadaRecibe,
+      llamadaNombre: origen.llamadaNombre,
+    };
+    idsDestino.forEach((idDestino) => {
+      const destino = ordenes.find((o) => o.id === idDestino);
+      guardarGestion(idDestino, { ...destino, ...llamada });
+    });
+  }
+  
   return (
     <div className="app">
       <aside className="sidebar">
@@ -174,8 +193,11 @@ function Panel({ onSalir }) {
                 onClick={bajarExcel}
                 disabled={bajando || visibles.length === 0}
               >
-                {bajando ? "Creando..." : `Descargar Excel (${visibles.length})`}
-              </button>            </div>
+                {bajando
+                  ? "Creando..."
+                  : `Descargar Excel (${visibles.length})`}
+              </button>{" "}
+            </div>
           </div>
 
           {/* Tarjetas: la primera solo cuenta, las otras 3 filtran la tabla */}
@@ -184,17 +206,30 @@ function Panel({ onSalir }) {
               <div className="kpi-top">Total de órdenes</div>
               <strong>{ordenes.length}</strong>
             </div>
-            {GRUPOS.map((g) => (
-              <button
-                key={g.id}
-                className={`kpi ${g.color}${grupoFiltro === g.id ? " activa" : ""}`}
-                aria-pressed={grupoFiltro === g.id}
-                onClick={() => setGrupoFiltro(grupoFiltro === g.id ? "" : g.id)}
-              >
-                <div className="kpi-top">{g.nombre}</div>
-                <strong>{ordenes.filter((o) => grupoDe(o) === g.id).length}</strong>
-              </button>
-            ))}
+              {TARJETAS.map((t) => {
+              const r = resumenTarjeta(ordenes, t);
+              return (
+                <button
+                  key={t.id}
+                  className={`kpi semaforo-${r.semaforo}${grupoFiltro === t.id ? " activa" : ""}`}
+                  aria-pressed={grupoFiltro === t.id}
+                  onClick={() => setGrupoFiltro(grupoFiltro === t.id ? "" : t.id)}
+                >
+                  <div className="kpi-top">{t.nombre}</div>
+                  <strong>{r.cantidad}</strong>
+                  <div className="kpi-espera">
+                    {r.cantidad === 0
+                      ? "Sin órdenes"
+                      : `Más antigua: ${r.masAntigua} ${r.masAntigua === 1 ? "día" : "días"}`}
+                  </div>
+                  {r.tardes > 0 && (
+                    <div className="kpi-espera">
+                      {r.tardes} con más de {DIAS_TARDE} días
+                    </div>
+                  )}
+                </button>
+              );
+            })}
           </section>
 
           {/* Filtros: buscador, estado, servicio y fechas de egreso */}
@@ -346,10 +381,11 @@ function Panel({ onSalir }) {
 
           <div className="abajo-grid">
             <HistorialOrden orden={seleccionada} historial={historialDeEsta} />
-            <OtrasOrdenes
+              <OtrasOrdenes
               orden={seleccionada}
               ordenes={ordenes}
               onSeleccionar={setSeleccionadaId}
+              onCopiarLlamada={copiarLlamada}
             />
           </div>
         </main>

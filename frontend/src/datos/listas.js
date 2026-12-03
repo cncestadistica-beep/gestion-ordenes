@@ -34,6 +34,10 @@ export const OBSERVACIONES_LLAMADA = [
   'Paciente falleció',
   'Paciente informado(a) presencial en SIAU',
   'Paciente informado(a) por post QX',
+    'Cita informada por programación QX',
+  'Esposa cancela cita – control 3 meses',
+  'Paciente informada por mensaje de texto',
+  'Paciente no desea tomar cita por lejanía de agenda',
 ];
 
 // Frases con regla especial
@@ -106,4 +110,63 @@ export function hoyLocal() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+// ---------- Tarjetas de arriba (Paso 2) ----------
+
+// Más de estos días esperando = "tarde" (POR CONFIRMAR con la enfermera)
+export const DIAS_TARDE = 7;
+
+// Cada tarjeta: qué estados cuenta ('' = sin gestión) y desde qué fecha
+// se cuentan los días en espera.
+export const TARJETAS = [
+  { id: 'sin', nombre: 'Sin gestión', estados: [''], desde: 'fechaOrden' },
+  {
+    id: 'pendientes',
+    nombre: 'Pendientes',
+    estados: ['PENDIENTE', 'PENDIENTE AGENDA'],
+    desde: 'fechaOrden',
+  },
+  { id: 'llamar', nombre: 'Por llamar', estados: ['LLAMAR'], desde: 'respuestaTramite' },
+  {
+    id: 'ips',
+    nombre: 'Esperando IPS',
+    estados: ['REPORTE / IPS'],
+    desde: 'respuestaTramite',
+  },
+];
+
+// ¿Esta orden cuenta en esta tarjeta?
+export function enTarjeta(orden, tarjeta) {
+  return tarjeta.estados.includes(orden.estado || '');
+}
+
+// Días que han pasado desde una fecha ('2026-11-28') hasta hoy
+export function diasDesde(iso) {
+  if (!iso) return null;
+  const [anio, mes, dia] = iso.slice(0, 10).split('-').map(Number);
+  const inicio = new Date(anio, mes - 1, dia);
+  const hoy = new Date();
+  const hoySinHora = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+  return Math.round((hoySinHora - inicio) / 86400000);
+}
+
+// Lo que muestra una tarjeta: cuántas órdenes, la más antigua y el semáforo
+export function resumenTarjeta(ordenes, tarjeta) {
+  const lista = ordenes.filter((o) => enTarjeta(o, tarjeta));
+  let masAntigua = 0;
+  let tardes = 0;
+  lista.forEach((o) => {
+    // si la orden no tiene la fecha de la tarjeta, usamos la fecha de la orden
+    const dias = diasDesde(o[tarjeta.desde] || o.fechaOrden);
+    if (dias === null) return;
+    if (dias > masAntigua) masAntigua = dias;
+    if (dias > DIAS_TARDE) tardes++;
+  });
+
+  let semaforo = 'verde';
+  if (masAntigua > DIAS_TARDE) semaforo = 'rojo';
+  else if (masAntigua >= Math.ceil(DIAS_TARDE / 2)) semaforo = 'amarillo';
+
+  return { cantidad: lista.length, masAntigua, tardes, semaforo };
 }

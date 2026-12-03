@@ -1,10 +1,25 @@
 import { infoEstado, verFecha } from '../datos/listas.js';
 
-export default function OtrasOrdenes({ orden, ordenes, onSeleccionar }) {
-  // Las otras órdenes del mismo paciente (sin contar la que está elegida)
+export default function OtrasOrdenes({ orden, ordenes, onSeleccionar, onCopiarLlamada }) {
+  // 1) primero se define "otras"
   const otras = orden
     ? ordenes.filter((o) => o.pacienteId === orden.pacienteId && o.id !== orden.id)
     : [];
+
+  // 2) después, el bloque nuevo que usa "otras"
+  const destinos = otras.filter(
+    (o) => !infoEstado(o.estado).cerrado && !o.llamadaFecha,
+  );
+  const puedeCopiar =
+    orden && orden.seLlamo === 'Sí' && orden.llamadaFecha && destinos.length > 0;
+
+  function copiar() {
+    const n = destinos.length;
+    const ok = window.confirm(
+      `Se copiará quién llamó, la fecha, el tiempo y quién recibió a ${n} ${n === 1 ? 'orden' : 'órdenes'}. No se copia el estado ni la observación. ¿Continuar?`,
+    );
+    if (ok) onCopiarLlamada(orden.id, destinos.map((o) => o.id));
+  }
 
   return (
     <section className="card">
@@ -47,6 +62,17 @@ export default function OtrasOrdenes({ orden, ordenes, onSeleccionar }) {
               })}
             </tbody>
           </table>
+
+
+        </div>
+      )}
+
+            {puedeCopiar && (
+        <div className="copiar-llamada">
+          <button className="button" onClick={copiar}>
+            Copiar la llamada a {destinos.length}{' '}
+            {destinos.length === 1 ? 'orden' : 'órdenes'}
+          </button>
         </div>
       )}
     </section>

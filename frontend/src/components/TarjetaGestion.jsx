@@ -46,7 +46,10 @@ function esOtro(nombre) {
 // --- Campos pequeños (están afuera para que React no los reinicie al escribir) ---
 
 // Lista cerrada: solo se puede elegir una opción
-function Lista({ etiqueta, valor, onCambio, opciones, bloqueado }) {
+// --- Campos pequeños (están afuera para que React no los reinicie al escribir) ---
+
+// Lista cerrada: solo se puede elegir una opción
+function Lista({ etiqueta, valor, onCambio, opciones, bloqueado, conOtro }) {
   return (
     <label className="campo">
       <span>{etiqueta}</span>
@@ -61,6 +64,7 @@ function Lista({ etiqueta, valor, onCambio, opciones, bloqueado }) {
             {x}
           </option>
         ))}
+        {conOtro && <option value={OTRO}>Otro (escribir nombre)</option>}
       </select>
     </label>
   );
@@ -83,6 +87,30 @@ function Texto({
         value={valor}
         placeholder={placeholder}
         onChange={(e) => onCambio(e.target.value)}
+        disabled={bloqueado}
+      />
+    </label>
+  );
+}
+
+// Tiempo de la llamada: solo números, y pone los dos puntos solo (mm:ss)
+function TiempoLlamada({ etiqueta, valor, onCambio, bloqueado }) {
+  function formatear(texto) {
+    const numeros = texto.replace(/\D/g, "").slice(0, 4);
+    if (numeros.length <= 2) return numeros;
+    return numeros.slice(0, 2) + ":" + numeros.slice(2);
+  }
+
+  return (
+    <label className="campo">
+      <span>{etiqueta}</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        maxLength={5}
+        value={valor}
+        placeholder="Ej: 02:15"
+        onChange={(e) => onCambio(formatear(e.target.value))}
         disabled={bloqueado}
       />
     </label>
@@ -114,12 +142,17 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
   );
 }
 
-export default function TarjetaGestion({ orden, onGuardar }) {
+
+  
+  export default function TarjetaGestion({ orden, onGuardar }) {
   const [editando, setEditando] = useState(false);
   const [form, setForm] = useState(orden ? datosDeOrden(orden) : null);
   const [otroActivo, setOtroActivo] = useState(
     orden ? esOtro(orden.gestionadoPor) : false,
   );
+  const [otroLlamadaActivo, setOtroLlamadaActivo] = useState(   
+    orden ? esOtro(orden.llamadaPor) : false,                   
+  );                                                            
   const [error, setError] = useState("");
 
   // Si no hay orden elegida, mostramos el mensaje
@@ -160,6 +193,21 @@ export default function TarjetaGestion({ orden, onGuardar }) {
       setForm({ ...form, gestionadoPor: valor });
     }
   }
+  // Lo que se ve en la lista de "Quién realiza la llamada"
+  const valorListaLlamada = otroLlamadaActivo ? OTRO : form.llamadaPor;
+
+  function cambiarLlamadaPor(valor) {
+    if (valor === OTRO) {
+      setOtroLlamadaActivo(true);
+      if (GESTORAS.includes(form.llamadaPor)) {
+        setForm({ ...form, llamadaPor: "" });
+      }
+    } else {
+      setOtroLlamadaActivo(false);
+      setForm({ ...form, llamadaPor: valor });
+    }
+  }
+
 
   // Al cambiar el estado: llena la respuesta con hoy y aplica la regla de IPS
   function cambiarEstado(valor) {
@@ -180,9 +228,10 @@ export default function TarjetaGestion({ orden, onGuardar }) {
   }
 
   // Interruptor "¿Se llamó?": si es No, se borran los datos de la llamada
-  function cambiarSeLlamo(valor) {
+    function cambiarSeLlamo(valor) {
     if (valor === "No") {
       setForm({ ...form, ...LLAMADA_VACIA, llamadaObs: "", seLlamo: "No" });
+      setOtroLlamadaActivo(false);   // ← NUEVO
     } else {
       setForm({ ...form, seLlamo: valor });
     }
@@ -245,10 +294,11 @@ export default function TarjetaGestion({ orden, onGuardar }) {
     setEditando(false);
   }
 
-  function descartar() {
+    function descartar() {
     const original = datosDeOrden(orden);
     setForm(original);
     setOtroActivo(esOtro(original.gestionadoPor));
+    setOtroLlamadaActivo(esOtro(original.llamadaPor));   // ← NUEVO
     setError("");
     setEditando(false);
   }
@@ -371,11 +421,21 @@ export default function TarjetaGestion({ orden, onGuardar }) {
               <>
                 <Lista
                   etiqueta="Quién realiza la llamada"
-                  valor={form.llamadaPor}
-                  onCambio={poner("llamadaPor")}
+                  valor={valorListaLlamada}
+                  onCambio={cambiarLlamadaPor}
                   opciones={GESTORAS}
+                  conOtro
                   bloqueado={bloqueado}
                 />
+                {otroLlamadaActivo && (
+                  <Texto
+                    etiqueta="Nombre de quien llama"
+                    valor={form.llamadaPor}
+                    onCambio={poner("llamadaPor")}
+                    bloqueado={bloqueado}
+                    placeholder="Escribe el nombre completo"
+                  />
+                )}
                 <FechaHoy
                   etiqueta="Fecha de la llamada"
                   valor={form.llamadaFecha}
@@ -391,12 +451,11 @@ export default function TarjetaGestion({ orden, onGuardar }) {
                 />
                 {!fallida && (
                   <>
-                    <Texto
+                    <TiempoLlamada
                       etiqueta="Tiempo de la llamada (mm:ss)"
                       valor={form.llamadaTiempo}
                       onCambio={poner("llamadaTiempo")}
                       bloqueado={bloqueado}
-                      placeholder="Ej: 02:15"
                     />
                     <Lista
                       etiqueta="Quién recibe la llamada"
