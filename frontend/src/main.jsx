@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import TarjetaGestion from "./components/TarjetaGestion.jsx";
@@ -6,10 +6,9 @@ import HistorialOrden from "./components/HistorialOrden.jsx";
 import OtrasOrdenes from "./components/OtrasOrdenes.jsx";
 import Login from "./components/Login.jsx";
 import { descargarExcel } from "./utilidades/excel.js";
-import { ordenesIniciales, historialInicial } from "./datos/ejemplos.js";
+import { adaptarOrden } from "./datos/adaptador.js";
 import {
   ESTADOS,
-  SERVICIOS,
   CAMPOS_GESTION,
   infoEstado,
   verFecha,
@@ -34,11 +33,24 @@ function limpiar(texto) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
+// El mes de hoy en el formato del selector de mes: '2026-12'
+function mesActual() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
 function Panel({ onSalir }) {
-  const [ordenes, setOrdenes] = useState(ordenesIniciales);
-  const [historial, setHistorial] = useState(historialInicial);
+  const [ordenes, setOrdenes] = useState([]);
+  const [historial, setHistorial] = useState([]);
   // Aquí guardamos el id de la orden que el usuario eligió (null = ninguna)
   const [seleccionadaId, setSeleccionadaId] = useState(null);
+
+  // Carga de datos desde el backend
+  const [mes, setMes] = useState(mesActual());
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+  const [unidades, setUnidades] = useState([]); // nombres de las unidades
+  const pedidoRef = useRef(0); // para ignorar respuestas viejas
 
   // Filtros
   const [grupoFiltro, setGrupoFiltro] = useState(""); // '' = todos
@@ -48,6 +60,57 @@ function Panel({ onSalir }) {
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [bajando, setBajando] = useState(false);
+
+  // Pide al backend todas las órdenes del mes (de 200 en 200)
+  async function cargar(mesPedido) {
+    const miPedido = ++pedidoRef.current;
+    setCargando(true);
+    setError("");
+    try {
+      const todas = [];
+      let pagina = 1;
+      let paginas = 1;
+      while (pagina <= paginas) {
+        const r = await fetch(
+          `/api/ordenes?mes=${mesPedido}&pagina=${pagina}&por_pagina=200`,
+        );
+        if (r.status === 401) {
+          onSalir(); // la sesión se venció: volvemos al login
+          return;
+        }
+        if (!r.ok) throw new Error(`Error ${r.status}`);
+        const datos = await r.json();
+        todas.push(...datos.ordenes);
+        paginas = datos.paginas;
+        pagina++;
+      }
+      if (miPedido !== pedidoRef.current) return;
+      setOrdenes(todas.map(adaptarOrden));
+    } catch (e) {
+      console.error(e);
+      if (miPedido === pedidoRef.current) {
+        setError(
+          "No se pudieron cargar las órdenes. Revisa que el backend esté encendido.",
+        );
+      }
+    }
+    if (miPedido === pedidoRef.current) setCargando(false);
+  }
+
+  // Cada vez que cambia el mes, se vuelven a pedir las órdenes
+  useEffect(() => {
+    cargar(mes);
+  }, [mes]);
+
+  // Las unidades para el filtro "Servicio" (se piden una sola vez)
+  useEffect(() => {
+    fetch("/api/ordenes/filtros")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((datos) => {
+        if (datos) setUnidades(datos.unidades.map((u) => u.nombre));
+      })
+      .catch(() => {});
+  }, []);
 
   const seleccionada = ordenes.find((o) => o.id === seleccionadaId);
   const historialDeEsta = historial.filter((h) => h.ordenId === seleccionadaId);
@@ -184,7 +247,13 @@ function Panel({ onSalir }) {
               <p>Citas y exámenes pendientes de pacientes con salida.</p>
             </div>
             <div className="heading-actions">
-              <button className="button">Actualizar</button>
+              <button
+                className="button"
+                onClick={() => cargar(mes)}
+                disabled={cargando}
+              >
+                {cargando ? "Actualizando..." : "Actualizar"}
+              </button>
               <button className="button" onClick={onSalir}>
                 Cerrar sesión
               </button>
@@ -198,6 +267,11 @@ function Panel({ onSalir }) {
                   : `Descargar Excel (${visibles.length})`}
               </button>{" "}
             </div>
+          </div>
+
+          <div className="aviso-ya-no">
+            Por ahora lo que cambies en la tarjeta de gestión solo se ve en
+            pantalla: todavía no se guarda en la base y se pierde al actualizar.
           </div>
 
           {/* Tarjetas: la primera solo cuenta, las otras 3 filtran la tabla */}
@@ -232,9 +306,22 @@ function Panel({ onSalir }) {
             })}
           </section>
 
-          {/* Filtros: buscador, estado, servicio y fechas de egreso */}
+          {/* Filtros: mes, buscador, estado, servicio y fechas de egreso */}
           <section className="card filtros-card">
             <div className="filtros-fila">
+              <label className="campo">
+                <span>Mes de la orden</span>
+                <input
+                  type="month"
+                  value={mes}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      setSeleccionadaId(null);
+                      setMes(e.target.value);
+                    }
+                  }}
+                />
+              </label>
               <label className="campo buscar">
                 <span>Buscar</span>
                 <input
@@ -265,7 +352,7 @@ function Panel({ onSalir }) {
                   onChange={(e) => setServicioFiltro(e.target.value)}
                 >
                   <option value="">Todos</option>
-                  {SERVICIOS.map((s) => (
+                  {unidades.map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
@@ -321,7 +408,21 @@ function Panel({ onSalir }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {visibles.length === 0 && (
+                  {cargando && (
+                    <tr>
+                      <td colSpan={7} className="sin-resultados">
+                        Cargando órdenes...
+                      </td>
+                    </tr>
+                  )}
+                  {!cargando && error && (
+                    <tr>
+                      <td colSpan={7} className="sin-resultados">
+                        {error}
+                      </td>
+                    </tr>
+                  )}
+                  {!cargando && !error && visibles.length === 0 && (
                     <tr>
                       <td colSpan={7} className="sin-resultados">
                         No hay órdenes con esos filtros.
