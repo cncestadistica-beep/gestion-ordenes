@@ -2,9 +2,13 @@ import { infoEstado, verFecha } from '../datos/listas.js';
 
 export default function OtrasOrdenes({ orden, ordenes, onSeleccionar, onCopiarLlamada }) {
   // 1) primero se define "otras"
-  const otras = orden
-    ? ordenes.filter((o) => o.pacienteId === orden.pacienteId && o.id !== orden.id)
-    : [];
+  // Si la orden no trae documento, no se agrupa con nadie (evita mezclar pacientes)
+  const otras =
+    orden && orden.pacienteId
+      ? ordenes.filter(
+          (o) => o.pacienteId === orden.pacienteId && o.id !== orden.id,
+        )
+      : [];
 
   // 2) después, el bloque nuevo que usa "otras"
   const destinos = otras.filter(

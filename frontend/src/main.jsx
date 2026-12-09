@@ -6,7 +6,7 @@ import HistorialOrden from "./components/HistorialOrden.jsx";
 import OtrasOrdenes from "./components/OtrasOrdenes.jsx";
 import Login from "./components/Login.jsx";
 import { descargarExcel } from "./utilidades/excel.js";
-import { adaptarOrden } from "./datos/adaptador.js";
+import { adaptarOrden, adaptarParaGuardar } from "./datos/adaptador.js";
 import {
   ESTADOS,
   CAMPOS_GESTION,
@@ -16,6 +16,7 @@ import {
   DIAS_TARDE,
   enTarjeta,
   resumenTarjeta,
+  cargarListas,
 } from "./datos/listas.js";
 
 // Convierte un valor en texto corto para el historial
@@ -42,6 +43,8 @@ function mesActual() {
 function Panel({ onSalir }) {
   const [ordenes, setOrdenes] = useState([]);
   const [historial, setHistorial] = useState([]);
+  const [historialBD, setHistorialBD] = useState([]); // historial que viene de la base
+  const historialRef = useRef(0); // para ignorar respuestas viejas
   // Aquí guardamos el id de la orden que el usuario eligió (null = ninguna)
   const [seleccionadaId, setSeleccionadaId] = useState(null);
 
@@ -51,6 +54,7 @@ function Panel({ onSalir }) {
   const [error, setError] = useState("");
   const [unidades, setUnidades] = useState([]); // nombres de las unidades
   const pedidoRef = useRef(0); // para ignorar respuestas viejas
+  const [, setVersionListas] = useState(0); // solo sirve para redibujar cuando llegan las listas
 
   // Filtros
   const [grupoFiltro, setGrupoFiltro] = useState(""); // '' = todos
@@ -97,6 +101,31 @@ function Panel({ onSalir }) {
     if (miPedido === pedidoRef.current) setCargando(false);
   }
 
+// Botón "Actualizar": primero revisa qué órdenes gestionadas ya no salen
+  // en la clínica (POST /api/ordenes/revisar) y luego vuelve a pedir la lista.
+  async function actualizar() {
+    try {
+      const r = await fetch("/api/ordenes/revisar", { method: "POST" });
+      if (r.status === 401) {
+        onSalir();
+        return;
+      }
+      if (r.ok) {
+        const d = await r.json();
+        const n = (d.marcadas_ya_no_aparece || []).length;
+        if (n > 0) {
+          alert(
+            `${n} orden(es) que ya habías gestionado ya no aparecen en la clínica. Quedaron marcadas.`,
+          );
+        }
+      }
+    } catch (e) {
+      // Si la revisión falla, igual recargamos la lista
+      console.error(e);
+    }
+    cargar(mes);
+  }
+
   // Cada vez que cambia el mes, se vuelven a pedir las órdenes
   useEffect(() => {
     cargar(mes);
@@ -112,8 +141,66 @@ function Panel({ onSalir }) {
       .catch(() => {});
   }, []);
 
+  // Las listas (estados, gestoras, frases...) salen de la base
+  useEffect(() => {
+    fetch("/api/listas")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((datos) => {
+        if (datos) {
+          cargarListas(datos);
+          setVersionListas((v) => v + 1);
+        }
+      })
+      .catch(() => {});
+  }, []);
   const seleccionada = ordenes.find((o) => o.id === seleccionadaId);
-  const historialDeEsta = historial.filter((h) => h.ordenId === seleccionadaId);
+  const historialDeEsta = historialBD;
+  // Lee el historial de una orden desde la base (GET /api/historial)
+  async function cargarHistorial(formula, item) {
+    const miPedido = ++historialRef.current;
+    try {
+      const r = await fetch(
+        `/api/historial?formula=${encodeURIComponent(formula)}&item=${item}`,
+      );
+      if (r.status === 401) {
+        onSalir();
+        return;
+      }
+      if (!r.ok) throw new Error(`Error ${r.status}`);
+      const filas = await r.json();
+      if (miPedido !== historialRef.current) return;
+      setHistorialBD(
+        filas.map((h) => {
+          // El backend manda "gestionado_por"; CAMPOS_GESTION usa "gestionadoPor"
+          const campoPantalla = h.campo.replace(/_([a-z])/g, (_, l) =>
+            l.toUpperCase(),
+          );
+          return {
+            id: h.id,
+            cambio: `${CAMPOS_GESTION[campoPantalla] || h.campo}: ${ver(h.anterior)} → ${ver(h.nuevo)}`,
+            fecha: new Date(h.fecha_hora).toLocaleString("es-CO", {
+              dateStyle: "short",
+              timeStyle: "short",
+            }),
+            usuario: h.usuario || "Sin nombre",
+          };
+        }),
+      );
+    } catch (e) {
+      console.error(e);
+      if (miPedido === historialRef.current) setHistorialBD([]);
+    }
+  }
+
+  // Cada vez que eliges otra orden, se lee su historial
+  useEffect(() => {
+    if (seleccionadaId === null) {
+      setHistorialBD([]);
+      return;
+    }
+    const o = ordenes.find((x) => x.id === seleccionadaId);
+    if (o) cargarHistorial(o.formula, o.item);
+  }, [seleccionadaId]);
 
   // Las órdenes que se ven en la tabla, según los filtros
   const visibles = ordenes.filter((o) => {
@@ -162,10 +249,45 @@ function Panel({ onSalir }) {
     setBajando(false);
   }
 
-  // Por ahora "guardar" solo cambia los datos en pantalla (no hay base de datos)
-  function guardarGestion(id, datos) {
+ // Guarda en la base (PUT /api/gestion). Si sale bien, actualiza la pantalla.
+  // Devuelve true si se guardó y false si falló (así la tarjeta sabe qué hacer).
+  async function guardarGestion(id, datos) {
     const antes = ordenes.find((o) => o.id === id);
 
+    // El backend pide quién guarda; usamos el nombre de "Gestionado por"
+    if (!(datos.gestionadoPor || "").trim()) {
+      alert('Elige quién gestiona ("Gestionado por") antes de guardar.');
+      return false;
+    }
+
+    try {
+      const r = await fetch("/api/gestion", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(adaptarParaGuardar({ ...antes, ...datos })),
+      });
+      if (r.status === 401) {
+        onSalir(); // la sesión se venció
+        return false;
+      }
+      if (!r.ok) {
+        let motivo = `Error ${r.status}`;
+        try {
+          const j = await r.json();
+          if (typeof j.detail === "string") motivo = j.detail;
+        } catch {}
+        alert(`No se pudo guardar: ${motivo}`);
+        return false; // no tocamos la pantalla si falló
+      }
+    } catch (e) {
+      console.error(e);
+      alert("No se pudo guardar. Revisa que el backend esté encendido.");
+      return false;
+    }
+
+    // Ya se guardó: volvemos a leer el historial de la base
+    cargarHistorial(antes.formula, antes.item);
+    
     // Comparamos lo de antes con lo nuevo y armamos una línea por cada cambio
     const cambios = Object.keys(CAMPOS_GESTION)
       .filter((campo) => (antes[campo] || "") !== (datos[campo] || ""))
@@ -193,6 +315,7 @@ function Panel({ onSalir }) {
       // Las más nuevas van arriba
       setHistorial((h) => [...nuevas, ...h]);
     }
+    return true; 
   }
 
   // Copia los datos de la llamada de una orden a otras del mismo paciente.
@@ -209,8 +332,13 @@ function Panel({ onSalir }) {
     };
     idsDestino.forEach((idDestino) => {
       const destino = ordenes.find((o) => o.id === idDestino);
-      guardarGestion(idDestino, { ...destino, ...llamada });
-    });
+guardarGestion(idDestino, {
+        ...destino,
+        // Si la orden destino aún no tiene quién gestiona, usamos el de la origen
+        gestionadoPor: destino.gestionadoPor || origen.gestionadoPor,
+        ...llamada,
+      });
+        });
   }
   
   return (
@@ -249,7 +377,7 @@ function Panel({ onSalir }) {
             <div className="heading-actions">
               <button
                 className="button"
-                onClick={() => cargar(mes)}
+                onClick={actualizar}
                 disabled={cargando}
               >
                 {cargando ? "Actualizando..." : "Actualizar"}
@@ -269,10 +397,6 @@ function Panel({ onSalir }) {
             </div>
           </div>
 
-          <div className="aviso-ya-no">
-            Por ahora lo que cambies en la tarjeta de gestión solo se ve en
-            pantalla: todavía no se guarda en la base y se pierde al actualizar.
-          </div>
 
           {/* Tarjetas: la primera solo cuenta, las otras 3 filtran la tabla */}
           <section className="kpis">

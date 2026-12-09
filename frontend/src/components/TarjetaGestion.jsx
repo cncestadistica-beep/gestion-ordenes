@@ -26,8 +26,7 @@ const LLAMADA_VACIA = {
   llamadaNombre: "",
 };
 
-// La frase de IPS no se elige a mano: la pone sola el estado REPORTE / IPS
-const FRASES_LLAMADA = OBSERVACIONES_LLAMADA.filter((f) => f !== FRASE_IPS);
+
 
 // Saca de la orden solo los datos que la enfermera puede gestionar
 function datosDeOrden(o) {
@@ -174,6 +173,8 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
   const esIPS = form.estado === ESTADO_IPS;
   const hayLlamada = form.seLlamo === "Sí";
   const fallida = form.llamadaObs === FRASE_FALLIDA;
+  // La frase de IPS no se elige a mano: la pone sola el estado REPORTE / IPS
+  const FRASES_LLAMADA = OBSERVACIONES_LLAMADA.filter((f) => f !== FRASE_IPS);
 
   // poner('lugar')('Clínica Norte') cambia solo ese campo del formulario
   const poner = (campo) => (valor) => setForm({ ...form, [campo]: valor });
@@ -250,7 +251,7 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
     setForm(nuevo);
   }
 
-  function guardar() {
+  async function guardar() {
     if (!form.estado) {
       setError("Elige el estado de la orden para poder guardar.");
       return;
@@ -289,9 +290,11 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
         }
       }
     }
-    setError("");
-    onGuardar(orden.id, { ...form, gestionadoPor: form.gestionadoPor.trim() });
-    setEditando(false);
+    const salioBien = await onGuardar(orden.id, {
+      ...form,
+      gestionadoPor: form.gestionadoPor.trim(),
+    });
+    if (salioBien) setEditando(false);
   }
 
     function descartar() {

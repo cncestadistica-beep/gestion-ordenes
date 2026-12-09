@@ -74,3 +74,40 @@ export function adaptarOrden(o) {
     observaciones: aTexto(g.observaciones),
   };
 }
+
+// Hace lo contrario de adaptarOrden: convierte lo que está en la pantalla
+// (camelCase) al formato que espera PUT /api/gestion (snake_case).
+
+// '' -> null (el backend no acepta una fecha vacía como texto)
+function vacioANull(valor) {
+  const t = aTexto(valor).trim();
+  return t === '' ? null : t;
+}
+
+// 'Sí' / 'No' / '' -> true / false / null
+function deSiNo(valor) {
+  if (valor === 'Sí') return true;
+  if (valor === 'No') return false;
+  return null;
+}
+
+export function adaptarParaGuardar(o) {
+  return {
+    formula: o.formula,
+    item: Number(o.item),
+    // Por ahora quien guarda es la persona que aparece en "Gestionado por"
+    actualizado_por: aTexto(o.gestionadoPor).trim(),
+
+    estado: vacioANull(o.estado),
+    respuesta_tramite: vacioANull(o.respuestaTramite),
+    gestionado_por: vacioANull(o.gestionadoPor),
+    se_llamo: deSiNo(o.seLlamo),
+    llamada_por: vacioANull(o.llamadaPor),
+    llamada_fecha: vacioANull(o.llamadaFecha),
+    llamada_tiempo: vacioANull(o.llamadaTiempo),
+    llamada_recibe: vacioANull(o.llamadaRecibe),
+    llamada_nombre: vacioANull(o.llamadaNombre),
+    llamada_obs: vacioANull(o.llamadaObs),
+    observaciones: vacioANull(o.observaciones),
+  };
+}

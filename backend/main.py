@@ -444,6 +444,45 @@ def revisar_ordenes():
     }
 
 
+
+
+# =====================================================================
+# HISTORIAL DE UNA ORDEN (Parte 2, paso 50b)
+# Solo lee gestion_ordenes.historial. Lo más nuevo primero.
+# =====================================================================
+
+@app.get("/api/historial", dependencies=[Depends(exigir_sesion)])
+def historial_orden(
+    formula: str = Query(..., min_length=1, max_length=40),
+    item: int = Query(..., ge=0),
+):
+    try:
+        with abrir_est() as c:
+            cur = c.cursor()
+            cur.execute(
+                "SELECT id, fecha_hora, campo, valor_anterior, valor_nuevo, usuario "
+                "FROM gestion_ordenes.historial "
+                "WHERE formula = %s AND item = %s AND NOT anulado "
+                "ORDER BY fecha_hora DESC, id DESC",
+                (formula.strip(), item),
+            )
+            filas = cur.fetchall()
+    except psycopg.Error as e:
+        logger.error("Error en /api/historial: %s", type(e).__name__)
+        raise HTTPException(status_code=503, detail="No se pudo leer el historial.")
+
+    return [
+        {
+            "id": f[0],
+            "fecha_hora": f[1],
+            "campo": f[2],
+            "anterior": f[3],
+            "nuevo": f[4],
+            "usuario": f[5],
+        }
+        for f in filas
+    ]
+
 # =====================================================================
 # GUARDAR GESTIÓN (Parte 2, paso 2)
 # Guarda en gestion_ordenes.gestion y anota cada cambio en historial.
@@ -488,8 +527,8 @@ def _a_texto(valor):
     return str(valor).strip()
 
 
-# Campo de la gestión -> tipo de lista contra el que se valida
-CAMPOS_CON_LISTA = {"estado": "estado", "gestionado_por": "gestora"}
+# "Gestionado por" NO se valida: la tarjeta deja escribir otro nombre ("Otro").
+CAMPOS_CON_LISTA = {"estado": "estado"}
 
 
 def _validar_contra_listas(enviados: dict):
@@ -606,8 +645,8 @@ def guardar_gestion(datos: GestionDatos):
                 " FROM gestion_ordenes.gestion WHERE formula = %s AND item = %s",
                 (formula, item),
             )
-            guardada = dict(zip(COLUMNAS_GESTION, cur.fetchone()))
-
+        fila_final = cur.fetchone()
+        guardada = dict(zip(COLUMNAS_GESTION, fila_final)) if fila_final else {}
     except psycopg.Error as e:
         logger.error("Error en PUT /api/gestion: %s", type(e).__name__)
         raise HTTPException(status_code=503, detail="No se pudo guardar en la base de datos.")
