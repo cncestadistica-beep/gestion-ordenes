@@ -170,3 +170,46 @@ export function resumenTarjeta(ordenes, tarjeta) {
 
   return { cantidad: lista.length, masAntigua, tardes, semaforo };
 }
+
+
+// ---------- Listas que vienen de la base (Paso 50a) ----------
+
+// Color de la etiqueta de cada estado. Un estado nuevo usa el color de su grupo.
+const CLASE_POR_ESTADO = {
+  'PENDIENTE': 'middle',
+  'PENDIENTE AGENDA': 'middle',
+  'LLAMAR': 'early',
+  'INCOMPLETO': 'middle',
+  'REPORTE / IPS': 'early',
+  'RESUELTO / CNC': '',
+  'CERRADO / Autorizaciones': 'unknown',
+};
+
+// Vacía un arreglo y lo llena con lo nuevo, SIN cambiar de arreglo.
+// Así los archivos que ya importaron la lista ven el cambio sin tocar su código.
+function reemplazar(arreglo, nuevos) {
+  arreglo.splice(0, arreglo.length, ...nuevos);
+}
+
+// Recibe lo que manda GET /api/listas y cambia las listas de arriba
+export function cargarListas(datos) {
+  if (datos.estado && datos.estado.length) {
+    reemplazar(
+      ESTADOS,
+      datos.estado.map((e) => ({
+        nombre: e.valor,
+        cerrado: e.grupo === 'cerradas',
+        clase: CLASE_POR_ESTADO[e.valor] ?? (e.grupo === 'cerradas' ? '' : 'middle'),
+      })),
+    );
+  }
+  if (datos.gestora && datos.gestora.length) {
+    reemplazar(GESTORAS, datos.gestora.map((x) => x.valor));
+  }
+  if (datos.parentesco && datos.parentesco.length) {
+    reemplazar(PARENTESCOS, datos.parentesco.map((x) => x.valor));
+  }
+  if (datos.frase_llamada && datos.frase_llamada.length) {
+    reemplazar(OBSERVACIONES_LLAMADA, datos.frase_llamada.map((x) => x.valor));
+  }
+}

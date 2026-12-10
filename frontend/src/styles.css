@@ -2484,3 +2484,1180 @@ tbody > tr.fila-seleccionada td b {
 .copiar-llamada {
   padding: 12px 18px 16px;
 }
+
+/* ===== Paso V1: look moderno y más legible ===== */
+:root {
+  --morado: #3a2e60;
+  --turquesa: #00aaa7;
+  --turquesa-osc: #008784;
+  --sombra: 0 8px 28px rgba(58, 46, 96, 0.09);
+}
+
+/* Fondo con degradado suave */
+body {
+  background:
+    radial-gradient(900px 420px at 90% -5%, #d6f3f1 0%, transparent 70%),
+    radial-gradient(800px 420px at 0% 0%, #ebe6f6 0%, transparent 65%),
+    #f4f8f9;
+  background-attachment: fixed;
+}
+
+/* Menú lateral */
+.sidebar {
+  background: linear-gradient(180deg, #3a2e60 0%, #2a2147 100%);
+}
+nav button {
+  font-size: 15px;
+  border-radius: 10px;
+}
+nav button.active {
+  background: linear-gradient(135deg, #00aaa7, #008784);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(0, 170, 167, 0.35);
+}
+.nav-heading {
+  font-size: 11px;
+}
+
+/* Barra de arriba */
+.topbar {
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(14px);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.breadcrumb {
+  font-size: 14px;
+}
+
+/* Títulos */
+h1 {
+  font-size: 36px;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.page-heading p {
+  font-size: 15px;
+}
+.data-heading h2 {
+  font-size: 21px;
+}
+
+/* Botones */
+.button {
+  font-size: 14px;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-weight: 650;
+  box-shadow: 0 1px 2px rgba(58, 46, 96, 0.06);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(58, 46, 96, 0.12);
+}
+.button.primary {
+  background: linear-gradient(135deg, #00aaa7, #008784);
+  border-color: #008784;
+  box-shadow: 0 6px 16px rgba(0, 170, 167, 0.3);
+}
+.button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #00b8b5, #00918e);
+}
+
+/* Tarjetas en general */
+.card,
+.kpi {
+  border-radius: 16px;
+  border-color: #e2ecec;
+  box-shadow: var(--sombra);
+}
+
+/* Tarjetas de arriba (KPI) */
+.kpi {
+  padding: 20px 22px;
+}
+.kpi:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 34px rgba(58, 46, 96, 0.14);
+}
+.kpi-top {
+  font-size: 14px;
+  font-weight: 650;
+  color: #4c4666;
+}
+.kpi > strong {
+  font-size: 42px;
+  margin: 8px 0 10px;
+}
+.kpi-espera {
+  font-size: 13px;
+}
+.kpi.activa {
+  background: #effbfa;
+  box-shadow: 0 0 0 3px #00aaa733, var(--sombra);
+}
+
+/* Filtros y campos de formulario */
+.campo > span {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #4c4666;
+}
+.campo input,
+.campo select,
+.campo textarea {
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #d9e5e5;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.campo input:focus,
+.campo select:focus,
+.campo textarea:focus {
+  outline: none;
+  border-color: #00aaa7;
+  box-shadow: 0 0 0 3px #00aaa733;
+}
+.filtros-pie span {
+  font-size: 13.5px;
+}
+
+/* Tabla */
+th {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: #5b5675;
+  background: #eef5f5;
+  height: 46px;
+}
+tr > th:first-child {
+  background: #eef5f5;
+}
+table {
+  font-size: 14px;
+}
+td {
+  font-size: 14px;
+  padding: 14px 12px;
+  color: #3b3552;
+}
+td b {
+  font-size: 14.5px;
+}
+.celda-sub {
+  font-size: 12px;
+  margin-top: 4px;
+}
+tbody > tr.fila-clic:hover td {
+  background: #eefaf9;
+}
+tbody > tr.fila-seleccionada td,
+tbody > tr.fila-seleccionada:hover td {
+  background: #dcf3f1;
+}
+tbody > tr.fila-seleccionada td:first-child {
+  box-shadow: inset 5px 0 0 #00aaa7;
+}
+.time-badge {
+  font-size: 12px;
+  font-weight: 650;
+  padding: 5px 11px;
+  border-radius: 999px;
+}
+.pending-table-note {
+  font-size: 13.5px;
+}
+.sin-resultados {
+  font-size: 14px;
+}
+
+/* Tarjeta de gestión */
+.datos-orden {
+  background: #f1f8f8;
+  gap: 16px 24px;
+}
+.datos-orden span {
+  font-size: 11.5px;
+}
+.datos-orden b {
+  font-size: 14px;
+}
+.gestion-titulo {
+  font-size: 14px;
+  border-left: 4px solid #00aaa7;
+  padding-left: 10px;
+}
+.gestion-grid > .gestion-titulo:first-child {
+  padding-top: 0;
+}
+.gestion-error {
+  font-size: 13.5px;
+}
+.aviso-ya-no {
+  font-size: 13.5px;
+}
+
+/* Historial y otras órdenes */
+.historial-lista li {
+  font-size: 13.5px;
+}
+.historial-lista li small {
+  font-size: 12px;
+}
+
+/* Entrada suave al cargar */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.page-heading,
+.kpis,
+.filtros-card,
+.data-card {
+  animation: aparecer 0.45s ease-out both;
+}
+
+/* ===== Paso V2: tarjetas alineadas + tarjeta de gestión ===== */
+
+/* 1) Las 5 tarjetas de arriba quedan iguales y alineadas arriba */
+.kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  text-align: left;
+}
+.kpi > strong {
+  margin-bottom: 8px;
+}
+
+/* 3) Tarjeta de gestión */
+.gestion-card .data-heading {
+  padding: 24px 24px 16px;
+}
+
+/* Franja "Último estado" */
+.gestion-ultimo {
+  padding: 14px 24px;
+  background: linear-gradient(90deg, #e4f7f6, #f1eefa);
+  border-color: #d8ebea;
+  gap: 14px;
+}
+.gestion-ultimo .muted {
+  font-size: 14px;
+  color: #4c4666;
+}
+.gestion-ultimo .time-badge {
+  font-size: 13px;
+  padding: 6px 14px;
+}
+
+/* Datos de la orden: cada dato en su cajita */
+.datos-orden {
+  padding: 18px 24px;
+  gap: 12px 14px;
+}
+.datos-orden > * {
+  background: #fff;
+  border: 1px solid #e0ebeb;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.datos-orden span {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #6f6a88;
+}
+
+/* Campos del formulario */
+.gestion-grid {
+  padding: 24px;
+  gap: 18px 24px;
+}
+.gestion-titulo {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #007c7b;
+  background: #eef8f7;
+  border: 0;
+  border-left: 5px solid #00aaa7;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 8px;
+}
+.gestion-grid > .gestion-titulo:first-child {
+  margin-top: 0;
+  padding: 10px 14px;
+}
+.campo textarea {
+  min-height: 110px;
+}
+
+/* Cuando NO se está editando, el texto se lee claro (no gris apagado) */
+.campo input:disabled,
+.campo select:disabled,
+.campo textarea:disabled {
+  background: #f6f9f9;
+  color: #2c2745;
+  -webkit-text-fill-color: #2c2745;
+  border-color: #e6eeee;
+  opacity: 1;
+}
+
+/* Error y botones */
+.gestion-error {
+  margin: 0 24px 16px;
+  font-size: 14px;
+  border-left: 5px solid #bc6150;
+  font-weight: 600;
+}
+.gestion-botones {
+  padding: 18px 24px 24px;
+  margin-top: 4px;
+  border-top: 1px solid #e6efee;
+  background: #fafcfc;
+  gap: 12px;
+}
+.gestion-botones .button {
+  font-size: 15px;
+  padding: 12px 24px;
+}
+
+/* Historial y "otras órdenes" con encabezados más claros */
+.abajo-grid .data-heading {
+  padding: 20px 20px 14px;
+}
+.abajo-grid .data-heading h2 {
+  font-size: 19px;
+}
+.copiar-llamada .button {
+  font-size: 14px;
+}
+
+/* ===== Paso V3: colores de estados + detalles ===== */
+
+/* 4) Etiquetas de estado, cada una con su color y un puntito */
+.time-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.time-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* RESUELTO / CNC (verde) */
+.time-badge {
+  background: #dcf5e6;
+  color: #1f7a4d;
+}
+/* Sin gestión (rojo suave) */
+.time-badge.late {
+  background: #fde4df;
+  color: #b3402f;
+}
+/* PENDIENTE, PENDIENTE AGENDA, INCOMPLETO (amarillo) */
+.time-badge.middle {
+  background: #fff0cf;
+  color: #8f6200;
+}
+/* LLAMAR y REPORTE / IPS (turquesa) */
+.time-badge.early {
+  background: #dcf3f2;
+  color: #00706e;
+}
+/* CERRADO (gris morado) */
+.time-badge.unknown {
+  background: #ebe8f3;
+  color: #5b5675;
+}
+
+/* Barrita de color al inicio de cada fila, según su estado */
+tbody > tr:has(.time-badge.late) > td:first-child {
+  box-shadow: inset 4px 0 0 #e0786a;
+}
+tbody > tr:has(.time-badge.middle) > td:first-child {
+  box-shadow: inset 4px 0 0 #e3ad2c;
+}
+tbody > tr:has(.time-badge.early) > td:first-child {
+  box-shadow: inset 4px 0 0 #00aaa7;
+}
+tbody > tr:has(.time-badge.unknown) > td:first-child {
+  box-shadow: inset 4px 0 0 #a7a2b8;
+}
+/* La fila seleccionada siempre gana: barra turquesa más gruesa */
+tbody > tr.fila-seleccionada.fila-seleccionada > td:first-child {
+  box-shadow: inset 8px 0 0 #00aaa7;
+}
+
+/* 5) Iconos en las tarjetas de arriba */
+.kpi {
+  position: relative;
+}
+.kpi-top {
+  padding-right: 52px;
+}
+.kpi::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 21px;
+}
+/* 1. Total de órdenes */
+.kpis > :nth-child(1)::after {
+  background-color: #eeeaf5;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a2e60' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='8' y='2' width='8' height='4' rx='1'/><path d='M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2'/><path d='M9 12h6M9 16h6'/></svg>");
+}
+/* 2. Sin gestión */
+.kpis > :nth-child(2)::after {
+  background-color: #fde4df;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3402f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 8v4M12 16h.01'/></svg>");
+}
+/* 3. Pendientes */
+.kpis > :nth-child(3)::after {
+  background-color: #fff0cf;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f6200' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><circle cx='12' cy='12' r='10'/><path d='M12 6v6l4 2'/></svg>");
+}
+/* 4. Por llamar */
+.kpis > :nth-child(4)::after {
+  background-color: #dcf3f2;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300706e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z'/></svg>");
+}
+/* 5. Esperando IPS */
+.kpis > :nth-child(5)::after {
+  background-color: #eeeaf5;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a2e60' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M12 8v4M10 10h4'/></svg>");
+}
+
+/* Mensaje cuando no hay órdenes (o está cargando) */
+.sin-resultados {
+  padding: 48px 12px;
+  font-size: 15px;
+  color: #6f6a88;
+}
+.sin-resultados::before {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 14px;
+  border-radius: 16px;
+  background-color: #eef5f5;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 28px;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300aaa7' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 12h-6l-2 3h-4l-2-3H2'/><path d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/></svg>");
+}
+
+/* ===== Paso V4: logo del menú ===== */
+
+/* Cuadro blanco del logo: más aire y el nombre debajo */
+.brand {
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 10px 14px;
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+/* El logo más grande, y sin la franja gris del fondo de la imagen.
+   (!important porque el código le pone un tamaño directo) */
+.brand .clinic-logo {
+  max-height: 90px !important;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: brightness(1.06) contrast(1.05);
+}
+
+/* Nombre de la clínica debajo del logo */
+.brand::after {
+  content: "CLÍNICA NUEVA DE CALI";
+  font-family: "Manrope", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #3a2e60;
+  text-align: center;
+}
+
+/* En pantallas angostas el menú es muy pequeño: sin el texto */
+@media (max-width: 900px) {
+  .brand::after {
+    display: none;
+  }
+}
+
+/* ===== Paso V5: login, retoques y pantallas pequeñas ===== */
+
+/* ---------- 1) Pantalla de contraseña ---------- */
+.login-fondo {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(160deg, #3a2e60 0%, #2a2147 55%, #1b5560 100%);
+}
+.login-fondo::before,
+.login-fondo::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.login-fondo::before {
+  width: 520px;
+  height: 520px;
+  top: -180px;
+  right: -140px;
+  background: radial-gradient(circle, rgba(0, 170, 167, 0.35), transparent 70%);
+}
+.login-fondo::after {
+  width: 460px;
+  height: 460px;
+  bottom: -200px;
+  left: -140px;
+  background: radial-gradient(circle, rgba(167, 162, 184, 0.28), transparent 70%);
+}
+.login-card {
+  position: relative;
+  z-index: 1;
+  max-width: 420px;
+  padding: 40px 34px 34px;
+  gap: 18px;
+  border-radius: 20px;
+  border-top: 5px solid #00aaa7;
+  box-shadow: 0 28px 70px rgba(10, 6, 30, 0.5);
+  animation: aparecer 0.5s ease-out both;
+}
+.login-logo {
+  max-height: 110px !important;
+  width: auto;
+  max-width: 80%;
+  mix-blend-mode: multiply;
+  margin-bottom: 4px;
+}
+.login-card h1 {
+  font-size: 28px;
+  letter-spacing: -0.8px;
+}
+.login-card p {
+  font-size: 15px;
+  color: #6f6a88;
+}
+.login-card input {
+  width: 100%;
+  font-size: 15px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #d9e5e5;
+  color: #362c5b;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.login-card input:focus {
+  outline: none;
+  border-color: #00aaa7;
+  box-shadow: 0 0 0 3px #00aaa733;
+}
+.login-card .button,
+.login-card button[type="submit"] {
+  width: 100%;
+  font-size: 15px;
+  padding: 13px 18px;
+  border-radius: 10px;
+}
+.login-card button[type="submit"] {
+  background: linear-gradient(135deg, #00aaa7, #008784);
+  color: #fff;
+  font-weight: 650;
+  box-shadow: 0 6px 16px rgba(0, 170, 167, 0.3);
+}
+.login-error {
+  font-size: 13.5px;
+  border-left: 5px solid #b42318;
+  font-weight: 600;
+}
+
+/* ---------- 2) Retoques ---------- */
+
+/* "Buscar" alineado: todos los campos de filtros con la misma altura */
+.filtros-fila .campo input,
+.filtros-fila .campo select {
+  height: 42px;
+  line-height: 1.2;
+}
+.filtros-fila .campo > span {
+  line-height: 1.3;
+  margin-bottom: 6px;
+}
+
+/* "Limpiar filtros" desactivado: se lee, pero se nota que no se puede usar */
+.filtros-pie .button:disabled {
+  opacity: 1;
+  background: #f1f5f5;
+  color: #6f6a88;
+  border-color: #d9e5e5;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Barra de desplazamiento delgada y turquesa (tabla y página) */
+.table-scroll,
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #00aaa7 #eef5f5;
+}
+.table-scroll::-webkit-scrollbar,
+html::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+.table-scroll::-webkit-scrollbar-track,
+html::-webkit-scrollbar-track {
+  background: #eef5f5;
+  border-radius: 99px;
+}
+.table-scroll::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb {
+  background: #00aaa7;
+  border-radius: 99px;
+}
+.table-scroll::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:hover {
+  background: #008784;
+}
+
+/* ---------- 3) Pantallas más pequeñas ---------- */
+
+/* Portátil de 13" (hasta ~1366px) */
+@media (max-width: 1366px) {
+  main {
+    padding: 26px 24px 18px;
+  }
+  .topbar {
+    padding: 0 24px;
+  }
+  .kpi {
+    padding: 18px;
+  }
+  .kpi > strong {
+    font-size: 38px;
+  }
+  .kpi-top {
+    font-size: 13px;
+  }
+  .kpi-espera {
+    font-size: 12px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+}
+
+/* Tablet horizontal (hasta 1100px) */
+@media (max-width: 1100px) {
+  .kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .page-heading {
+    flex-wrap: wrap;
+  }
+  .heading-actions {
+    flex-wrap: wrap;
+  }
+  .filtros-fila .campo {
+    flex: 1 1 200px;
+  }
+  .filtros-fila .campo.buscar {
+    flex: 1 1 100%;
+  }
+}
+
+/* Tablet vertical (601px a 900px) */
+@media (max-width: 900px) and (min-width: 601px) {
+  .brand {
+    width: 52px;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 14px;
+  }
+  .heading-actions {
+    flex-direction: row;
+  }
+  h1 {
+    font-size: 30px;
+  }
+  .gestion-card .data-heading,
+  .gestion-grid {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .gestion-ultimo,
+  .datos-orden {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
+
+/* Pantalla muy angosta (celular) */
+@media (max-width: 600px) {
+  h1 {
+    font-size: 28px;
+  }
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kpi > strong {
+    font-size: 34px;
+  }
+  .kpi::after {
+    width: 32px;
+    height: 32px;
+    top: 12px;
+    right: 12px;
+    background-size: 18px;
+  }
+  .kpi-top {
+    padding-right: 40px;
+    font-size: 12px;
+  }
+  .gestion-botones .button {
+    flex: 1 1 100%;
+  }
+  .login-card {
+    padding: 32px 22px 26px;
+  }
+}
+@media (max-width: 420px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ===== Paso V5b: arreglos del login ===== */
+
+/* Quita la franja gris del logo: la tarjeta crea su propio grupo
+   para que el "multiply" mezcle el logo con el blanco de la tarjeta */
+.login-card {
+  isolation: isolate;
+  animation: none;
+}
+.login-logo {
+  mix-blend-mode: multiply;
+  filter: brightness(1.08) contrast(1.08);
+  background: #fff;
+}
+
+/* Campo de contraseña blanco aunque Chrome lo autocomplete */
+.login-card input,
+.login-card input:-webkit-autofill,
+.login-card input:-webkit-autofill:hover,
+.login-card input:-webkit-autofill:focus {
+  background-color: #fff;
+  -webkit-text-fill-color: #362c5b;
+  box-shadow: 0 0 0 1000px #fff inset;
+  transition: background-color 9999s ease-in-out 0s;
+}
+.login-card input:focus,
+.login-card input:-webkit-autofill:focus {
+  box-shadow: 0 0 0 1000px #fff inset, 0 0 0 3px #00aaa733;
+}
+
+/* ===== Paso V5c: login más llamativo ===== */
+
+/* Fondo: degradado más vivo + cuadrícula de puntos */
+.login-fondo {
+  background:
+    radial-gradient(circle at 20% 15%, rgba(0, 170, 167, 0.22), transparent 45%),
+    radial-gradient(circle at 85% 85%, rgba(140, 110, 220, 0.28), transparent 50%),
+    linear-gradient(160deg, #3a2e60 0%, #2a2147 50%, #14606a 100%);
+  flex-direction: column;
+  gap: 22px;
+}
+.login-fondo::before {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  top: 0;
+  right: 0;
+  border-radius: 0;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1.4px, transparent 1.6px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 20%, transparent 75%);
+}
+.login-fondo::after {
+  width: 620px;
+  height: 620px;
+  bottom: -260px;
+  left: -200px;
+  background: none;
+  border: 70px solid rgba(0, 170, 167, 0.16);
+  border-radius: 50%;
+  animation: flotar 9s ease-in-out infinite;
+}
+
+/* Texto sobre la tarjeta */
+.login-fondo::selection {
+  background: #00aaa7;
+}
+.login-card {
+  margin-top: 0;
+}
+
+/* Tarjeta tipo vidrio con borde de degradado */
+.login-card {
+  max-width: 440px;
+  padding: 44px 38px 36px;
+  border-radius: 24px;
+  border: 0;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, #00d4cf, #6c4fd0) border-box;
+  border: 3px solid transparent;
+  box-shadow:
+    0 30px 80px rgba(8, 4, 28, 0.55),
+    0 0 0 8px rgba(255, 255, 255, 0.06);
+}
+
+/* Halo turquesa que "respira" detrás del logo */
+.login-logo {
+  position: relative;
+  max-height: 120px !important;
+  filter: brightness(1.08) contrast(1.08) drop-shadow(0 8px 14px rgba(0, 170, 167, 0.35));
+  animation: respirar 4s ease-in-out infinite;
+}
+
+/* Título más grande */
+.login-card h1 {
+  font-size: 34px;
+  letter-spacing: -1.2px;
+  margin-top: 4px;
+}
+.login-card p {
+  font-size: 15.5px;
+}
+
+/* Campo y botón con más presencia */
+.login-card label,
+.login-card .campo > span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #4c4666;
+}
+.login-card input {
+  padding: 14px 16px;
+  font-size: 16px;
+  border-radius: 12px;
+  background-color: #fff;
+}
+.login-card button[type="submit"] {
+  padding: 15px 18px;
+  font-size: 16px;
+  letter-spacing: 0.3px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #00c4c0, #008784);
+  box-shadow: 0 10px 24px rgba(0, 170, 167, 0.4);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.login-card button[type="submit"]:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(0, 170, 167, 0.5);
+}
+.login-card button[type="submit"]:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* Nombre de la clínica arriba y frase abajo (decorativos) */
+.login-card::before {
+  content: "CLÍNICA NUEVA DE CALI";
+  position: absolute;
+  top: -46px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: "Manrope", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.login-card::after {
+  content: "Gestión de citas y exámenes pendientes";
+  position: absolute;
+  bottom: -42px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Animaciones */
+@keyframes respirar {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@keyframes flotar {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(30px, -26px); }
+}
+
+/* Celular: sin textos de arriba/abajo para que no se corten */
+@media (max-width: 600px) {
+  .login-card::before,
+  .login-card::after {
+    display: none;
+  }
+  .login-card h1 {
+    font-size: 28px;
+  }
+}
+
+/* ===== Paso V6: parte baja del menú ===== */
+
+/* Etiqueta "Sesión activa" con puntito verde que brilla */
+.sidebar::before {
+  content: "SESIÓN ACTIVA";
+  position: absolute;
+  left: 19px;
+  right: 19px;
+  bottom: 112px;
+  padding: 9px 12px 9px 34px;
+  border-radius: 999px;
+  font-family: "Manrope", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  color: #d9f7ef;
+  background-color: rgba(46, 155, 106, 0.18);
+  background-image: radial-gradient(circle, #3ddc97 0 5px, transparent 5.5px);
+  background-repeat: no-repeat;
+  background-position: 13px center;
+  border: 1px solid rgba(61, 220, 151, 0.35);
+  animation: brillo-sesion 2.4s ease-in-out infinite;
+}
+
+/* Tarjeta con el nombre de la clínica y una frase */
+.sidebar::after {
+  content: "Clínica Nueva de Cali\A Gestión de órdenes externas";
+  white-space: pre-line;
+  position: absolute;
+  left: 19px;
+  right: 19px;
+  bottom: 22px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #cfc9e0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-left: 4px solid #00aaa7;
+}
+
+@keyframes brillo-sesion {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(61, 220, 151, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(61, 220, 151, 0); }
+}
+
+/* Menú angosto o pantalla baja: se oculta para no tapar nada */
+@media (max-width: 900px), (max-height: 620px) {
+  .sidebar::before,
+  .sidebar::after {
+    display: none;
+  }
+}
+
+/* ===== Paso V6b: arreglo del punto verde ===== */
+
+.sidebar::before {
+  /* más espacio a la izquierda para el punto */
+  padding: 9px 12px 9px 38px;
+  text-align: left;
+  bottom: 126px;
+  /* el punto: un círculo de 10px fijo, pegado a la izquierda */
+  background-image: radial-gradient(circle at center, #3ddc97 0 4px, transparent 4.6px);
+  background-size: 10px 10px;
+  background-repeat: no-repeat;
+  background-position: 16px 50%;
+}
+
+/* un poco más de aire entre la píldora y la tarjeta */
+.sidebar::after {
+  bottom: 22px;
+}
+
+/* 2) Tabla más cómoda para leer */
+td {
+  padding: 16px 12px;
+}
+tbody > tr {
+  transition: background 0.12s;
+}
+/* Sombrita bajo el encabezado para que se note que queda fijo */
+th {
+  box-shadow: 0 3px 8px rgba(58, 46, 96, 0.08);
+}
+/* Filas alternas muy suaves */
+tbody > tr:nth-child(even):not(.fila-seleccionada) td {
+  background: #fafdfd;
+}
+tbody > tr.fila-clic:nth-child(even):hover td {
+  background: #eefaf9;
+}
+
+/* 3) Tarjeta del menú: el texto cabe en una línea */
+.sidebar::after {
+  font-size: 11.5 px;
+  line-height: 1.7;
+  letter-spacing: -0.1px;
+}
+
+
+
+/* ===== Paso V8: pie de página ===== */
+
+/* Franja fija abajo, a la derecha del menú */
+.workspace::after {
+  content: "Powered by Statistics Team CNC 2026";
+  position: fixed;
+  left: 226px;
+  right: 0;
+  bottom: 0;
+  z-index: 15;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "DM Sans", sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+  color: #fff;
+  background: linear-gradient(90deg, #3a2e60 0%, #1b6f78 60%, #00aaa7 100%);
+  box-shadow: 0 -4px 14px rgba(58, 46, 96, 0.15);
+}
+
+/* Espacio para que la franja no tape el final de la página */
+.workspace {
+  padding-bottom: 34px;
+}
+
+/* Ajustes según el ancho del menú */
+@media (max-width: 1200px) {
+  .workspace::after {
+    left: 190px;
+  }
+}
+@media (max-width: 900px) {
+  .workspace::after {
+    left: 75px;
+  }
+}
+@media (max-width: 600px) {
+  .workspace::after {
+    left: 0;
+    font-size: 11px;
+  }
+}
+
+/* ===== Paso V10: franja de V8 más delgada (anula V9) ===== */
+
+/* 1) La franja vuelve a ir abajo, a la derecha del menú */
+.workspace::after {
+  content: "Powered by Statistics Team CNC 2026" !important;
+  display: flex !important;
+  position: fixed;
+  left: 226px;
+  right: 0;
+  bottom: 0;
+  width: auto;
+  max-width: none;
+  height: 24px;
+  padding: 0;
+  border-radius: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: nowrap;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  background: linear-gradient(90deg, #3a2e60 0%, #1b6f78 60%, #00aaa7 100%);
+  box-shadow: 0 -3px 10px rgba(58, 46, 96, 0.12);
+}
+
+/* 2) Espacio al final de la página, igual de delgado */
+.workspace {
+  padding-bottom: 24px;
+}
+
+/* 3) La píldora y la tarjeta vuelven abajo del menú (sin franja ahí) */
+.sidebar::after {
+  bottom: 22px;
+}
+.sidebar::before {
+  bottom: 104px;
+}
+
+/* 4) Ajustes según el ancho del menú */
+@media (max-width: 1200px) {
+  .workspace::after {
+    left: 190px;
+    width: auto;
+    max-width: none;
+  }
+}
+@media (max-width: 900px) {
+  .workspace::after {
+    left: 75px;
+    width: auto;
+    max-width: none;
+  }
+}
+@media (max-width: 600px) {
+  .workspace::after {
+    left: 0;
+    font-size: 11px;
+  }
+}
+
+/* ===== Paso V10b: la píldora ya no se monta sobre la tarjeta ===== */
+
+/* Tarjeta de la clínica: un poco más angosta de letra para que quepa en 2 líneas */
+.sidebar::after {
+  bottom: 40px;
+  font-size: 11px;
+  letter-spacing: -0.2px;
+  padding: 12px 14px;
+}
+
+/* Píldora: más arriba, con espacio claro sobre la tarjeta */
+.sidebar::before {
+  bottom: 138px;
+}
