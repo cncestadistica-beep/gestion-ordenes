@@ -1,4 +1,6 @@
 import { useState } from "react";
+import Ventana from "./Ventana.jsx";
+import OtrasOrdenes from "./OtrasOrdenes.jsx";
 import {
   ESTADOS,
   GESTORAS,
@@ -10,7 +12,6 @@ import {
   ESTADO_IPS,
   estadoSugerido,
   infoEstado,
-  verFecha,
   hoyLocal,
 } from "../datos/listas.js";
 
@@ -26,8 +27,6 @@ const LLAMADA_VACIA = {
   llamadaNombre: "",
 };
 
-
-
 // Saca de la orden solo los datos que la enfermera puede gestionar
 function datosDeOrden(o) {
   const datos = {};
@@ -37,7 +36,7 @@ function datosDeOrden(o) {
   return datos;
 }
 
-// Si el nombre guardado no es de la lista, la tarjeta arranca en "Otro"
+// Si el nombre guardado no es de la lista, el formulario arranca en "Otro"
 function esOtro(nombre) {
   return Boolean(nombre) && !GESTORAS.includes(nombre);
 }
@@ -45,18 +44,11 @@ function esOtro(nombre) {
 // --- Campos pequeños (están afuera para que React no los reinicie al escribir) ---
 
 // Lista cerrada: solo se puede elegir una opción
-// --- Campos pequeños (están afuera para que React no los reinicie al escribir) ---
-
-// Lista cerrada: solo se puede elegir una opción
-function Lista({ etiqueta, valor, onCambio, opciones, bloqueado, conOtro }) {
+function Lista({ etiqueta, valor, onCambio, opciones, conOtro }) {
   return (
     <label className="campo">
       <span>{etiqueta}</span>
-      <select
-        value={valor}
-        onChange={(e) => onCambio(e.target.value)}
-        disabled={bloqueado}
-      >
+      <select value={valor} onChange={(e) => onCambio(e.target.value)}>
         <option value="">Seleccione...</option>
         {opciones.map((x) => (
           <option key={x} value={x}>
@@ -70,14 +62,7 @@ function Lista({ etiqueta, valor, onCambio, opciones, bloqueado, conOtro }) {
 }
 
 // Campo de texto, fecha u hora
-function Texto({
-  etiqueta,
-  valor,
-  onCambio,
-  bloqueado,
-  tipo = "text",
-  placeholder,
-}) {
+function Texto({ etiqueta, valor, onCambio, tipo = "text", placeholder }) {
   return (
     <label className="campo">
       <span>{etiqueta}</span>
@@ -86,14 +71,13 @@ function Texto({
         value={valor}
         placeholder={placeholder}
         onChange={(e) => onCambio(e.target.value)}
-        disabled={bloqueado}
       />
     </label>
   );
 }
 
 // Tiempo de la llamada: solo números, y pone los dos puntos solo (mm:ss)
-function TiempoLlamada({ etiqueta, valor, onCambio, bloqueado }) {
+function TiempoLlamada({ etiqueta, valor, onCambio }) {
   function formatear(texto) {
     const numeros = texto.replace(/\D/g, "").slice(0, 4);
     if (numeros.length <= 2) return numeros;
@@ -110,14 +94,13 @@ function TiempoLlamada({ etiqueta, valor, onCambio, bloqueado }) {
         value={valor}
         placeholder="Ej: 02:15"
         onChange={(e) => onCambio(formatear(e.target.value))}
-        disabled={bloqueado}
       />
     </label>
   );
 }
 
 // Solo fecha, con botón "Hoy" que la llena sola
-function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
+function FechaHoy({ etiqueta, valor, onCambio }) {
   return (
     <div className="campo">
       <span>{etiqueta}</span>
@@ -126,13 +109,11 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
           type="date"
           value={valor}
           onChange={(e) => onCambio(e.target.value)}
-          disabled={bloqueado}
         />
         <button
           type="button"
           className="button subtle"
           onClick={() => onCambio(hoyLocal())}
-          disabled={bloqueado}
         >
           Hoy
         </button>
@@ -141,34 +122,30 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
   );
 }
 
-
-  
-  export default function TarjetaGestion({ orden, onGuardar }) {
-  const [editando, setEditando] = useState(false);
-  const [form, setForm] = useState(orden ? datosDeOrden(orden) : null);
-  const [otroActivo, setOtroActivo] = useState(
-    orden ? esOtro(orden.gestionadoPor) : false,
+// Ventana "Editar": formulario de gestión + otras órdenes del mismo paciente.
+// Props:
+// - orden: la orden que se edita
+// - ordenes: todas las órdenes (para "Otras órdenes")
+// - onGuardar(id, datos): devuelve true si se guardó, false si falló
+// - onCopiarLlamada(idOrigen, idsDestino)
+// - onSeleccionar(id): cambia la ventana a otra orden
+// - onCerrar(): cierra la ventana
+export default function TarjetaGestion({
+  orden,
+  ordenes,
+  onGuardar,
+  onCopiarLlamada,
+  onSeleccionar,
+  onCerrar,
+}) {
+  const [form, setForm] = useState(datosDeOrden(orden));
+  const [otroActivo, setOtroActivo] = useState(esOtro(orden.gestionadoPor));
+  const [otroLlamadaActivo, setOtroLlamadaActivo] = useState(
+    esOtro(orden.llamadaPor),
   );
-  const [otroLlamadaActivo, setOtroLlamadaActivo] = useState(   
-    orden ? esOtro(orden.llamadaPor) : false,                   
-  );                                                            
   const [error, setError] = useState("");
+  const [guardando, setGuardando] = useState(false);
 
-  // Si no hay orden elegida, mostramos el mensaje
-  if (!orden) {
-    return (
-      <section className="card gestion-card">
-        <div className="data-heading">
-          <h2>Gestión de la orden</h2>
-        </div>
-        <div className="gestion-vacia">
-          Selecciona una orden de la tabla para gestionarla.
-        </div>
-      </section>
-    );
-  }
-
-  const bloqueado = !editando;
   const estado = infoEstado(orden.estado);
   const esIPS = form.estado === ESTADO_IPS;
   const hayLlamada = form.seLlamo === "Sí";
@@ -176,7 +153,27 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
   // La frase de IPS no se elige a mano: la pone sola el estado REPORTE / IPS
   const FRASES_LLAMADA = OBSERVACIONES_LLAMADA.filter((f) => f !== FRASE_IPS);
 
-  // poner('lugar')('Clínica Norte') cambia solo ese campo del formulario
+  // ¿Hay cambios sin guardar? (comparamos el formulario con lo guardado)
+  const hayCambios =
+    JSON.stringify(form) !== JSON.stringify(datosDeOrden(orden));
+
+  // Pregunta antes de descartar si hay cambios sin guardar
+  function confirmarDescarte() {
+    if (!hayCambios) return true;
+    return window.confirm(
+      "Tienes cambios sin guardar. ¿Quieres descartarlos?",
+    );
+  }
+
+  function pedirCerrar() {
+    if (confirmarDescarte()) onCerrar();
+  }
+
+  function irAOtraOrden(id) {
+    if (confirmarDescarte()) onSeleccionar(id);
+  }
+
+  // poner('campo')('valor') cambia solo ese campo del formulario
   const poner = (campo) => (valor) => setForm({ ...form, [campo]: valor });
 
   // Lo que se ve en la lista de "Gestionado por"
@@ -185,7 +182,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
   function cambiarGestionador(valor) {
     if (valor === OTRO) {
       setOtroActivo(true);
-      // Si venía una enfermera de la lista, se limpia para escribir otro nombre
       if (GESTORAS.includes(form.gestionadoPor)) {
         setForm({ ...form, gestionadoPor: "" });
       }
@@ -194,6 +190,7 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
       setForm({ ...form, gestionadoPor: valor });
     }
   }
+
   // Lo que se ve en la lista de "Quién realiza la llamada"
   const valorListaLlamada = otroLlamadaActivo ? OTRO : form.llamadaPor;
 
@@ -208,7 +205,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
       setForm({ ...form, llamadaPor: valor });
     }
   }
-
 
   // Al cambiar el estado: llena la respuesta con hoy y aplica la regla de IPS
   function cambiarEstado(valor) {
@@ -229,10 +225,10 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
   }
 
   // Interruptor "¿Se llamó?": si es No, se borran los datos de la llamada
-    function cambiarSeLlamo(valor) {
+  function cambiarSeLlamo(valor) {
     if (valor === "No") {
       setForm({ ...form, ...LLAMADA_VACIA, llamadaObs: "", seLlamo: "No" });
-      setOtroLlamadaActivo(false);   // ← NUEVO
+      setOtroLlamadaActivo(false);
     } else {
       setForm({ ...form, seLlamo: valor });
     }
@@ -252,6 +248,7 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
   }
 
   async function guardar() {
+    if (guardando) return;
     if (!form.estado) {
       setError("Elige el estado de la orden para poder guardar.");
       return;
@@ -290,52 +287,32 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
         }
       }
     }
+    setError("");
+    setGuardando(true);
     const salioBien = await onGuardar(orden.id, {
       ...form,
       gestionadoPor: form.gestionadoPor.trim(),
     });
-    if (salioBien) setEditando(false);
+    setGuardando(false);
+    // Si se guardó bien, la ventana se cierra sola. Si falló, se queda abierta.
+    if (salioBien) onCerrar();
   }
-
-    function descartar() {
-    const original = datosDeOrden(orden);
-    setForm(original);
-    setOtroActivo(esOtro(original.gestionadoPor));
-    setOtroLlamadaActivo(esOtro(original.llamadaPor));   // ← NUEVO
-    setError("");
-    setEditando(false);
-  }
-
-  // Datos que vienen de la base: solo se leen, no se editan
-  const datosBase = [
-    ["Paciente", orden.paciente],
-    ["Documento", `${orden.tipoDocumento} ${orden.documento}`],
-    [
-      "Teléfonos",
-      [orden.telefono, orden.telefono2].filter(Boolean).join(" / ") || "—",
-    ],
-    ["Historia", orden.pacienteId],
-    ["Unidad", orden.unidad],
-    ["Servicio", orden.servicio],
-    ["Fecha de egreso", verFecha(orden.fechaEgreso)],
-    ["Fecha de la orden", verFecha(orden.fechaOrden)],
-    ["Médico que ordenó", orden.medico],
-    ["Tipo de orden", orden.tipoOrden],
-    ["Orden / examen", orden.examen],
-    ["Diagnóstico", `${orden.cie10} · ${orden.diagnostico}`],
-  ];
 
   return (
-    <section className="card gestion-card">
-      <div className="data-heading">
-        <h2>Gestión de la orden</h2>
-      </div>
-
+    <Ventana
+      titulo="Editar gestión"
+      subtitulo={
+        <>
+          <b>{orden.paciente}</b> · {orden.examen}
+        </>
+      }
+      onCerrar={pedirCerrar}
+      bloquearClicAfuera={hayCambios}
+    >
       <div className="gestion-ultimo">
         <span className="muted">Último estado:</span>
         <span className={`time-badge ${estado.clase}`}>{estado.nombre}</span>
-        <b>{orden.paciente}</b>
-        <span className="muted">{orden.examen}</span>
+        <span className="muted">{orden.tipoOrden}</span>
       </div>
 
       {orden.yaNoAparece && (
@@ -345,15 +322,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
         </div>
       )}
 
-      <div className="datos-orden">
-        {datosBase.map(([etiqueta, valor]) => (
-          <div key={etiqueta}>
-            <span>{etiqueta}</span>
-            <b>{valor}</b>
-          </div>
-        ))}
-      </div>
-
       <div className="gestion-grid">
         <h3 className="gestion-titulo">Trámite</h3>
         <label className="campo">
@@ -361,7 +329,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
           <select
             value={form.estado}
             onChange={(e) => cambiarEstado(e.target.value)}
-            disabled={bloqueado}
           >
             <option value="">Seleccione...</option>
             {ESTADOS.map((e) => (
@@ -376,7 +343,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
           <select
             value={valorLista}
             onChange={(e) => cambiarGestionador(e.target.value)}
-            disabled={bloqueado}
           >
             <option value="">Seleccione...</option>
             {GESTORAS.map((n) => (
@@ -392,7 +358,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
             etiqueta="Nombre de quien gestiona"
             valor={form.gestionadoPor}
             onCambio={poner("gestionadoPor")}
-            bloqueado={bloqueado}
             placeholder="Escribe el nombre completo"
           />
         )}
@@ -400,7 +365,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
           etiqueta="Respuesta del trámite"
           valor={form.respuestaTramite}
           onCambio={poner("respuestaTramite")}
-          bloqueado={bloqueado}
         />
 
         <h3 className="gestion-titulo">Llamada al paciente</h3>
@@ -418,7 +382,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
               valor={form.seLlamo}
               onCambio={cambiarSeLlamo}
               opciones={["Sí", "No"]}
-              bloqueado={bloqueado}
             />
             {hayLlamada && (
               <>
@@ -428,14 +391,12 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
                   onCambio={cambiarLlamadaPor}
                   opciones={GESTORAS}
                   conOtro
-                  bloqueado={bloqueado}
                 />
                 {otroLlamadaActivo && (
                   <Texto
                     etiqueta="Nombre de quien llama"
                     valor={form.llamadaPor}
                     onCambio={poner("llamadaPor")}
-                    bloqueado={bloqueado}
                     placeholder="Escribe el nombre completo"
                   />
                 )}
@@ -443,14 +404,12 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
                   etiqueta="Fecha de la llamada"
                   valor={form.llamadaFecha}
                   onCambio={poner("llamadaFecha")}
-                  bloqueado={bloqueado}
                 />
                 <Lista
                   etiqueta="Observación de la llamada"
                   valor={form.llamadaObs}
                   onCambio={cambiarFrase}
                   opciones={FRASES_LLAMADA}
-                  bloqueado={bloqueado}
                 />
                 {!fallida && (
                   <>
@@ -458,20 +417,17 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
                       etiqueta="Tiempo de la llamada (mm:ss)"
                       valor={form.llamadaTiempo}
                       onCambio={poner("llamadaTiempo")}
-                      bloqueado={bloqueado}
                     />
                     <Lista
                       etiqueta="Quién recibe la llamada"
                       valor={form.llamadaRecibe}
                       onCambio={poner("llamadaRecibe")}
                       opciones={PARENTESCOS}
-                      bloqueado={bloqueado}
                     />
                     <Texto
                       etiqueta="Nombre de quien recibe (opcional)"
                       valor={form.llamadaNombre}
                       onCambio={poner("llamadaNombre")}
-                      bloqueado={bloqueado}
                     />
                   </>
                 )}
@@ -486,7 +442,6 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
           <textarea
             value={form.observaciones}
             onChange={(e) => poner("observaciones")(e.target.value)}
-            disabled={bloqueado}
           />
         </label>
       </div>
@@ -494,21 +449,25 @@ function FechaHoy({ etiqueta, valor, onCambio, bloqueado }) {
       {error && <div className="gestion-error">{error}</div>}
 
       <div className="gestion-botones">
-        {bloqueado ? (
-          <button className="button" onClick={() => setEditando(true)}>
-            Editar gestión
-          </button>
-        ) : (
-          <>
-            <button className="button" onClick={descartar}>
-              Descartar cambios
-            </button>
-            <button className="button primary" onClick={guardar}>
-              Guardar cambios
-            </button>
-          </>
-        )}
+        <button type="button" className="button" onClick={pedirCerrar}>
+          Cancelar
+        </button>
+        <button
+          type="button"
+          className="button primary"
+          onClick={guardar}
+          disabled={guardando}
+        >
+          {guardando ? "Guardando..." : "Guardar cambios"}
+        </button>
       </div>
-    </section>
+
+      <OtrasOrdenes
+        orden={orden}
+        ordenes={ordenes}
+        onSeleccionar={irAOtraOrden}
+        onCopiarLlamada={onCopiarLlamada}
+      />
+    </Ventana>
   );
 }
