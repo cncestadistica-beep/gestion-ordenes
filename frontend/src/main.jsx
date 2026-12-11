@@ -2,8 +2,6 @@ import { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./styles.css";
 import TarjetaGestion from "./components/TarjetaGestion.jsx";
-import HistorialOrden from "./components/HistorialOrden.jsx";
-import OtrasOrdenes from "./components/OtrasOrdenes.jsx";
 import DetallesOrden from "./components/DetallesOrden.jsx";
 import Login from "./components/Login.jsx";
 import { descargarExcel } from "./utilidades/excel.js";
@@ -708,16 +706,7 @@ guardarGestion(idDestino, {
           </section>
 
           
-
-          <div className="abajo-grid">
-            <HistorialOrden orden={seleccionada} historial={historialDeEsta} />
-              <OtrasOrdenes
-              orden={seleccionada}
-              ordenes={ordenes}
-              onSeleccionar={setSeleccionadaId}
-              onCopiarLlamada={copiarLlamada}
-            />
-          </div>
+  
 
           {/* Ventana "Detalles": datos fijos de la orden + su historial */}
           {detallesId && ordenes.some((o) => o.id === detallesId) && (
