@@ -4,6 +4,7 @@ import "./styles.css";
 import TarjetaGestion from "./components/TarjetaGestion.jsx";
 import HistorialOrden from "./components/HistorialOrden.jsx";
 import OtrasOrdenes from "./components/OtrasOrdenes.jsx";
+import DetallesOrden from "./components/DetallesOrden.jsx";
 import Login from "./components/Login.jsx";
 import { descargarExcel } from "./utilidades/excel.js";
 import { adaptarOrden, adaptarParaGuardar } from "./datos/adaptador.js";
@@ -60,6 +61,8 @@ function Panel({ onSalir }) {
   const historialRef = useRef(0); // para ignorar respuestas viejas
   // Aquí guardamos el id de la orden que el usuario eligió (null = ninguna)
   const [seleccionadaId, setSeleccionadaId] = useState(null);
+  // Id de la orden cuya ventana "Detalles" está abierta (null = ninguna)
+  const [detallesId, setDetallesId] = useState(null);
 
   // Carga de datos desde el backend
   const [mes, setMes] = useState(mesActual());
@@ -220,6 +223,7 @@ function Panel({ onSalir }) {
       setHistorialBD([]);
       return;
     }
+    setHistorialBD([]); // así no se ve por un instante el historial de la orden anterior
     const o = ordenes.find((x) => x.id === seleccionadaId);
     if (o) cargarHistorial(o.formula, o.item);
   }, [seleccionadaId]);
@@ -547,16 +551,16 @@ guardarGestion(idDestino, {
               <h2>Tabla de ordenamientos</h2>
             </div>
             <div className="table-scroll">
-              <table>
+              <table className="tabla-ordenes">
                 <thead>
                   <tr>
                     <th>Paciente</th>
-                    <th>Teléfono</th>
                     <th>Orden</th>
                     <th>Unidad</th>
                     <th>Médico</th>
                     <th>Egreso</th>
                     <th>Estado</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -599,7 +603,6 @@ guardarGestion(idDestino, {
                             {o.tipoDocumento} {o.documento}
                           </span>
                         </td>
-                        <td>{o.telefono}</td>
                         <td>
                           {o.examen}
                           <span className="celda-sub">{o.tipoOrden}</span>
@@ -611,6 +614,18 @@ guardarGestion(idDestino, {
                           <span className={`time-badge ${estado.clase}`}>
                             {estado.nombre}
                           </span>
+                        </td>
+                        <td className="col-acciones">
+                          <button
+                            className="button btn-fila btn-detalles"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSeleccionadaId(o.id); // así se lee su historial
+                              setDetallesId(o.id);
+                            }}
+                          >
+                            Detalles
+                          </button>
                         </td>
                       </tr>
                     );
@@ -697,6 +712,15 @@ guardarGestion(idDestino, {
               onCopiarLlamada={copiarLlamada}
             />
           </div>
+
+          {/* Ventana "Detalles": datos fijos de la orden + su historial */}
+          {detallesId && ordenes.some((o) => o.id === detallesId) && (
+            <DetallesOrden
+              orden={ordenes.find((o) => o.id === detallesId)}
+              historial={historialDeEsta}
+              onCerrar={() => setDetallesId(null)}
+            />
+          )}
         </main>
       </div>
     </div>

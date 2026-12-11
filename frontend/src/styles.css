@@ -3730,3 +3730,127 @@ tbody > tr.fila-clic:nth-child(even):hover td {
   border-color: #00aaa7;
   box-shadow: 0 0 0 3px #00aaa733;
 }
+
+/* ===== Paso B: tabla más angosta + ventana "Detalles" ===== */
+
+/* Tabla: columnas más compactas para que quepan los botones */
+.tabla-ordenes th {
+  padding: 0 10px;
+}
+.tabla-ordenes td {
+  padding: 12px 10px;
+  max-width: 280px;
+}
+.tabla-ordenes tr > td:first-child,
+.tabla-ordenes tr > th:first-child {
+  min-width: 190px;
+  max-width: 250px;
+}
+.tabla-ordenes td.col-acciones {
+  white-space: nowrap;
+  text-align: right;
+  min-width: 0;
+  padding: 12px 14px 12px 10px;
+}
+.button.btn-fila {
+  padding: 8px 14px;
+  font-size: 13.5px;
+  border-radius: 9px;
+}
+.button.btn-detalles {
+  border-color: #00aaa7;
+  color: #007c7b;
+  background: #effbfa;
+}
+.button.btn-detalles:hover:not(:disabled) {
+  background: #dff5f3;
+}
+
+/* Ventana emergente (sirve para Detalles y para Editar) */
+@keyframes ventanaEntra {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.ventana-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(32, 24, 58, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.ventana {
+  width: 100%;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(20, 12, 45, 0.45);
+  overflow: hidden;
+  outline: none;
+  animation: ventanaEntra 0.2s ease-out both;
+}
+.ventana-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #e6efee;
+  background: linear-gradient(90deg, #e4f7f6, #f1eefa);
+}
+.ventana-encabezado h2 {
+  font-size: 22px;
+}
+.ventana-sub {
+  margin-top: 4px;
+  font-size: 14px;
+  color: #4c4666;
+}
+.ventana-x {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid #d9e5e5;
+  background: #fff;
+  font-size: 26px;
+  line-height: 1;
+  color: #3b3552;
+  transition: background 0.15s, border-color 0.15s;
+}
+.ventana-x:hover {
+  background: #fde4df;
+  border-color: #e0786a;
+  color: #b3402f;
+}
+.ventana-cuerpo {
+  overflow-y: auto;
+}
+/* Las tarjetas que van dentro de una ventana no necesitan su propia caja */
+.ventana .card {
+  border: 0;
+  border-top: 1px solid #e6efee;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+@media (max-width: 600px) {
+  .ventana-fondo {
+    padding: 10px;
+  }
+  .ventana-encabezado {
+    padding: 16px;
+  }
+}
+
