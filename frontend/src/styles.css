@@ -3661,3 +3661,72 @@ tbody > tr.fila-clic:nth-child(even):hover td {
 .sidebar::before {
   bottom: 138px;
 }
+
+/* ===== Paso A: paginación de la tabla ===== */
+.paginacion {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  border-top: 1px solid #e6efee;
+  background: #fafcfc;
+}
+.paginacion-info {
+  font-size: 13.5px;
+  color: #4c4666;
+}
+.paginacion-botones {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pag-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid #d9e5e5;
+  background: #fff;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #3b3552;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.pag-btn:hover:not(:disabled) {
+  border-color: #00aaa7;
+  color: #007c7b;
+  background: #effbfa;
+}
+.pag-btn.activa {
+  background: linear-gradient(135deg, #00aaa7, #008784);
+  border-color: #008784;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 170, 167, 0.3);
+}
+.pag-puntos {
+  padding: 0 4px;
+  color: #8d87a1;
+}
+.paginacion-tam {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: #4c4666;
+}
+.paginacion-tam select {
+  border: 1.5px solid #d9e5e5;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 14px;
+  background: #fff;
+  color: #362c5b;
+}
+.paginacion-tam select:focus {
+  outline: none;
+  border-color: #00aaa7;
+  box-shadow: 0 0 0 3px #00aaa733;
+}

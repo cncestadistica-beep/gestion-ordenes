@@ -40,6 +40,19 @@ function mesActual() {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
+// Arma los números de página que se muestran: 1 ... 4 5 6 ... 20
+function numerosPagina(actual, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const set = new Set([1, total, actual - 1, actual, actual + 1]);
+  const lista = [...set].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const salida = [];
+  lista.forEach((n, i) => {
+    if (i > 0 && n - lista[i - 1] > 1) salida.push("…");
+    salida.push(n);
+  });
+  return salida;
+}
+
 function Panel({ onSalir }) {
   const [ordenes, setOrdenes] = useState([]);
   const [historial, setHistorial] = useState([]);
@@ -64,6 +77,15 @@ function Panel({ onSalir }) {
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
   const [bajando, setBajando] = useState(false);
+
+  // Paginación de la tabla
+  const [paginaElegida, setPaginaElegida] = useState(1);
+  const [porPagina, setPorPagina] = useState(10);
+
+  // Si cambian los filtros, el mes o el tamaño de página, volvemos a la página 1
+  useEffect(() => {
+    setPaginaElegida(1);
+  }, [grupoFiltro, estadoFiltro, servicioFiltro, busqueda, desde, hasta, mes, porPagina]);
 
   // Pide al backend todas las órdenes del mes (de 200 en 200)
   async function cargar(mesPedido) {
@@ -225,6 +247,12 @@ function Panel({ onSalir }) {
     grupoFiltro || estadoFiltro || servicioFiltro || busqueda || desde || hasta;
   const seleccionadaOculta =
     seleccionada && !visibles.some((o) => o.id === seleccionada.id);
+
+  // Solo las órdenes de la página actual (el Excel sigue usando "visibles", que es todo lo filtrado)
+  const totalPaginas = Math.max(1, Math.ceil(visibles.length / porPagina));
+  const paginaActual = Math.min(paginaElegida, totalPaginas);
+  const inicio = (paginaActual - 1) * porPagina;
+  const enPagina = visibles.slice(inicio, inicio + porPagina);
 
   function limpiarFiltros() {
     setGrupoFiltro("");
@@ -553,7 +581,7 @@ guardarGestion(idDestino, {
                       </td>
                     </tr>
                   )}
-                  {visibles.map((o) => {
+                  {enPagina.map((o) => {
                     const estado = infoEstado(o.estado);
                     return (
                       <tr
@@ -590,6 +618,62 @@ guardarGestion(idDestino, {
                 </tbody>
               </table>
             </div>
+
+            {!cargando && !error && visibles.length > 0 && (
+              <div className="paginacion">
+                <span className="paginacion-info">
+                  Mostrando {inicio + 1}–
+                  {Math.min(inicio + porPagina, visibles.length)} de{" "}
+                  {visibles.length}
+                </span>
+                <div className="paginacion-botones">
+                  <button
+                    className="pag-btn"
+                    onClick={() => setPaginaElegida(paginaActual - 1)}
+                    disabled={paginaActual === 1}
+                  >
+                    ‹ Anterior
+                  </button>
+                  {numerosPagina(paginaActual, totalPaginas).map((n, i) =>
+                    n === "…" ? (
+                      <span key={`puntos-${i}`} className="pag-puntos">
+                        …
+                      </span>
+                    ) : (
+                      <button
+                        key={n}
+                        className={`pag-btn${n === paginaActual ? " activa" : ""}`}
+                        aria-current={n === paginaActual ? "page" : undefined}
+                        onClick={() => setPaginaElegida(n)}
+                      >
+                        {n}
+                      </button>
+                    ),
+                  )}
+                  <button
+                    className="pag-btn"
+                    onClick={() => setPaginaElegida(paginaActual + 1)}
+                    disabled={paginaActual === totalPaginas}
+                  >
+                    Siguiente ›
+                  </button>
+                </div>
+                <label className="paginacion-tam">
+                  <span>Por página</span>
+                  <select
+                    value={porPagina}
+                    onChange={(e) => setPorPagina(Number(e.target.value))}
+                  >
+                    {[5, 10, 20].map((n) => (
+                      <option key={n} value={n}>
+                        {n}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+
             <div className="pending-table-note">
               {seleccionada
                 ? `Orden seleccionada: ${seleccionada.paciente} - ${seleccionada.examen}${seleccionadaOculta ? " (no se ve en la tabla por los filtros)" : ""}`
