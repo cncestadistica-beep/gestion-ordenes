@@ -3854,3 +3854,11 @@ tbody > tr.fila-clic:nth-child(even):hover td {
   }
 }
 
+/* ===== Paso C: botones Detalles + Editar en la fila ===== */
+.col-acciones {
+  white-space: nowrap;
+}
+.col-acciones .btn-fila + .btn-fila {
+  margin-left: 8px;
+}
+

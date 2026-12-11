@@ -63,6 +63,8 @@ function Panel({ onSalir }) {
   const [seleccionadaId, setSeleccionadaId] = useState(null);
   // Id de la orden cuya ventana "Detalles" está abierta (null = ninguna)
   const [detallesId, setDetallesId] = useState(null);
+  // Id de la orden cuya ventana "Editar" está abierta (null = ninguna)
+  const [editarId, setEditarId] = useState(null);
 
   // Carga de datos desde el backend
   const [mes, setMes] = useState(mesActual());
@@ -626,6 +628,15 @@ guardarGestion(idDestino, {
                           >
                             Detalles
                           </button>
+                          <button
+                            className="button primary btn-fila btn-editar"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setEditarId(o.id);
+                            }}
+                          >
+                            Editar
+                          </button>
                         </td>
                       </tr>
                     );
@@ -696,12 +707,7 @@ guardarGestion(idDestino, {
             </div>
           </section>
 
-          {/* El "key" hace que la tarjeta se reinicie al cambiar de orden */}
-          <TarjetaGestion
-            key={seleccionadaId}
-            orden={seleccionada}
-            onGuardar={guardarGestion}
-          />
+          
 
           <div className="abajo-grid">
             <HistorialOrden orden={seleccionada} historial={historialDeEsta} />
@@ -719,6 +725,19 @@ guardarGestion(idDestino, {
               orden={ordenes.find((o) => o.id === detallesId)}
               historial={historialDeEsta}
               onCerrar={() => setDetallesId(null)}
+            />
+          )}
+
+          {/* Ventana "Editar": formulario de gestión + otras órdenes */}
+          {editarId && ordenes.some((o) => o.id === editarId) && (
+            <TarjetaGestion
+              key={editarId}
+              orden={ordenes.find((o) => o.id === editarId)}
+              ordenes={ordenes}
+              onGuardar={guardarGestion}
+              onCopiarLlamada={copiarLlamada}
+              onSeleccionar={setEditarId}
+              onCerrar={() => setEditarId(null)}
             />
           )}
         </main>
