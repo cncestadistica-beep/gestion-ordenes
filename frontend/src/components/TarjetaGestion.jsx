@@ -13,6 +13,7 @@ import {
   estadoSugerido,
   infoEstado,
   hoyLocal,
+  ordenarOpciones,
 } from "../datos/listas.js";
 
 const OTRO = "__otro__";
@@ -44,13 +45,14 @@ function esOtro(nombre) {
 // --- Campos pequeños (están afuera para que React no los reinicie al escribir) ---
 
 // Lista cerrada: solo se puede elegir una opción
-function Lista({ etiqueta, valor, onCambio, opciones, conOtro }) {
+function Lista({ etiqueta, valor, onCambio, opciones, conOtro, ordenar }) {
+  const items = ordenar ? ordenarOpciones(opciones) : opciones;
   return (
     <label className="campo">
       <span>{etiqueta}</span>
       <select value={valor} onChange={(e) => onCambio(e.target.value)}>
         <option value="">Seleccione...</option>
-        {opciones.map((x) => (
+        {items.map((x) => (
           <option key={x} value={x}>
             {x}
           </option>
@@ -331,7 +333,7 @@ export default function TarjetaGestion({
             onChange={(e) => cambiarEstado(e.target.value)}
           >
             <option value="">Seleccione...</option>
-            {ESTADOS.map((e) => (
+            {ordenarOpciones(ESTADOS, (e) => e.nombre).map((e) => (
               <option key={e.nombre} value={e.nombre}>
                 {e.nombre}
               </option>
@@ -410,6 +412,7 @@ export default function TarjetaGestion({
                   valor={form.llamadaObs}
                   onCambio={cambiarFrase}
                   opciones={FRASES_LLAMADA}
+                  ordenar
                 />
                 {!fallida && (
                   <>
@@ -423,6 +426,7 @@ export default function TarjetaGestion({
                       valor={form.llamadaRecibe}
                       onCambio={poner("llamadaRecibe")}
                       opciones={PARENTESCOS}
+                      ordenar
                     />
                     <Texto
                       etiqueta="Nombre de quien recibe (opcional)"

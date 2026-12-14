@@ -16,6 +16,7 @@ import {
   enTarjeta,
   resumenTarjeta,
   cargarListas,
+  ordenarOpciones,
 } from "./datos/listas.js";
 
 // Convierte un valor en texto corto para el historial
@@ -494,7 +495,7 @@ guardarGestion(idDestino, {
                   onChange={(e) => setEstadoFiltro(e.target.value)}
                 >
                   <option value="">Todos</option>
-                  {ESTADOS.map((e) => (
+                  {ordenarOpciones(ESTADOS, (e) => e.nombre).map((e) => (
                     <option key={e.nombre} value={e.nombre}>
                       {e.nombre}
                     </option>
@@ -508,7 +509,7 @@ guardarGestion(idDestino, {
                   onChange={(e) => setServicioFiltro(e.target.value)}
                 >
                   <option value="">Todos</option>
-                  {unidades.map((s) => (
+                  {ordenarOpciones(unidades).map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>

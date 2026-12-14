@@ -79,6 +79,23 @@ export const CAMPOS_GESTION = {
   observaciones: 'Observaciones',
 };
 
+// Ordena una lista en español (respeta tildes y ñ) para mostrarla.
+// - Si tiene 4 opciones o menos, la deja como está.
+// - "Otro" siempre va de último.
+// - No cambia la lista original: devuelve una copia ordenada.
+// - 'texto' sirve cuando las opciones son objetos (ej: e => e.nombre).
+const COMPARADOR = new Intl.Collator('es');
+
+export function ordenarOpciones(lista, texto = (x) => x) {
+  if (lista.length <= 4) return lista;
+  const esOtro = (x) => String(texto(x)).trim().toLowerCase() === 'otro';
+  const normales = lista
+    .filter((x) => !esOtro(x))
+    .sort((a, b) => COMPARADOR.compare(String(texto(a)), String(texto(b))));
+  const otros = lista.filter(esOtro);
+  return [...normales, ...otros];
+}
+
 // Datos de la etiqueta de un estado ('' = todavía sin gestión)
 export function infoEstado(nombre) {
   if (!nombre) return { nombre: SIN_GESTION, cerrado: false, clase: 'late' };
