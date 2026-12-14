@@ -16,12 +16,14 @@ import {
   enTarjeta,
   resumenTarjeta,
   cargarListas,
+  ordenarOpciones,
+  contarPorGrupo,
 } from "./datos/listas.js";
 
 // Convierte un valor en texto corto para el historial
 function ver(valor) {
   if (!valor) return "(vacío)";
-const texto = String(valor).replace(/^(\d{4}-\d{2}-\d{2})T/, "$1 ");
+  const texto = String(valor).replace(/^(\d{4}-\d{2}-\d{2})T/, "$1 ");
   return texto.length > 40 ? texto.slice(0, 40) + "…" : texto;
 }
 
@@ -126,7 +128,7 @@ function Panel({ onSalir }) {
     if (miPedido === pedidoRef.current) setCargando(false);
   }
 
-// Botón "Actualizar": primero revisa qué órdenes gestionadas ya no salen
+  // Botón "Actualizar": primero revisa qué órdenes gestionadas ya no salen
   // en la clínica (POST /api/ordenes/revisar) y luego vuelve a pedir la lista.
   async function actualizar() {
     try {
@@ -163,7 +165,7 @@ function Panel({ onSalir }) {
       .then((datos) => {
         if (datos) setUnidades(datos.unidades.map((u) => u.nombre));
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   // Las listas (estados, gestoras, frases...) salen de la base
@@ -176,7 +178,7 @@ function Panel({ onSalir }) {
           setVersionListas((v) => v + 1);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
   const seleccionada = ordenes.find((o) => o.id === seleccionadaId);
   const historialDeEsta = historialBD;
@@ -258,6 +260,19 @@ function Panel({ onSalir }) {
   const inicio = (paginaActual - 1) * porPagina;
   const enPagina = visibles.slice(inicio, inicio + porPagina);
 
+  // --- Datos del panel de "Sin gestión" ---
+  const tarjetaSin = TARJETAS.find((t) => t.id === "sin");
+  const otrasTarjetas = TARJETAS.filter((t) => t.id !== "sin");
+  const resumenSin = resumenTarjeta(ordenes, tarjetaSin);
+  const totalOrdenes = ordenes.length;
+  const fraccionSin = totalOrdenes ? resumenSin.cantidad / totalOrdenes : 0;
+  const largoAro = 2 * Math.PI * 46;
+  const { grupos: gruposUnidad, otras: otrasUnidades } = contarPorGrupo(
+    ordenes.filter((o) => enTarjeta(o, tarjetaSin)),
+  );
+  const maxGrupo = Math.max(1, ...gruposUnidad.map((g) => g.cantidad), otrasUnidades);
+
+
   function limpiarFiltros() {
     setGrupoFiltro("");
     setEstadoFiltro("");
@@ -281,7 +296,7 @@ function Panel({ onSalir }) {
     setBajando(false);
   }
 
- // Guarda en la base (PUT /api/gestion). Si sale bien, actualiza la pantalla.
+  // Guarda en la base (PUT /api/gestion). Si sale bien, actualiza la pantalla.
   // Devuelve true si se guardó y false si falló (así la tarjeta sabe qué hacer).
   async function guardarGestion(id, datos) {
     const antes = ordenes.find((o) => o.id === id);
@@ -307,7 +322,7 @@ function Panel({ onSalir }) {
         try {
           const j = await r.json();
           if (typeof j.detail === "string") motivo = j.detail;
-        } catch {}
+        } catch { }
         alert(`No se pudo guardar: ${motivo}`);
         return false; // no tocamos la pantalla si falló
       }
@@ -319,7 +334,7 @@ function Panel({ onSalir }) {
 
     // Ya se guardó: volvemos a leer el historial de la base
     cargarHistorial(antes.formula, antes.item);
-    
+
     // Comparamos lo de antes con lo nuevo y armamos una línea por cada cambio
     const cambios = Object.keys(CAMPOS_GESTION)
       .filter((campo) => (antes[campo] || "") !== (datos[campo] || ""))
@@ -347,7 +362,7 @@ function Panel({ onSalir }) {
       // Las más nuevas van arriba
       setHistorial((h) => [...nuevas, ...h]);
     }
-    return true; 
+    return true;
   }
 
   // Copia los datos de la llamada de una orden a otras del mismo paciente.
@@ -364,15 +379,15 @@ function Panel({ onSalir }) {
     };
     idsDestino.forEach((idDestino) => {
       const destino = ordenes.find((o) => o.id === idDestino);
-guardarGestion(idDestino, {
+      guardarGestion(idDestino, {
         ...destino,
         // Si la orden destino aún no tiene quién gestiona, usamos el de la origen
         gestionadoPor: destino.gestionadoPor || origen.gestionadoPor,
         ...llamada,
       });
-        });
+    });
   }
-  
+
   return (
     <div className="app">
       <aside className="sidebar">
@@ -430,13 +445,85 @@ guardarGestion(idDestino, {
           </div>
 
 
-          {/* Tarjetas: la primera solo cuenta, las otras 3 filtran la tabla */}
-          <section className="kpis">
-            <div className="kpi blue">
-              <div className="kpi-top">Total de órdenes</div>
-              <strong>{ordenes.length}</strong>
-            </div>
-              {TARJETAS.map((t) => {
+          {/* Panel de "Sin gestión" (dona + unidades) y las otras 6 tarjetas */}
+          <section className="kpis-d">
+            <button
+              type="button"
+              className={`panel-sin${grupoFiltro === "sin" ? " activa" : ""}`}
+              aria-pressed={grupoFiltro === "sin"}
+              onClick={() => setGrupoFiltro(grupoFiltro === "sin" ? "" : "sin")}
+            >
+              <div className="panel-sin-arriba">
+                <svg
+                  width="84"
+                  height="84"
+                  viewBox="0 0 120 120"
+                  role="img"
+                  aria-label={`${resumenSin.cantidad} de ${totalOrdenes} órdenes sin gestión`}
+                >
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#2e9b6a" strokeWidth="14" />
+                  <circle
+                    cx="60"
+                    cy="60"
+                    r="46"
+                    fill="none"
+                    stroke="#dc3c3d"
+                    strokeWidth="14"
+                    strokeDasharray={`${largoAro * fraccionSin} ${largoAro}`}
+                    transform="rotate(-90 60 60)"
+                  />
+                  <text x="60" y="60" textAnchor="middle" className="dona-num">
+                    {totalOrdenes}
+                  </text>
+                  <text x="60" y="76" textAnchor="middle" className="dona-txt">
+                    total
+                  </text>
+                </svg>
+                <div>
+                  <div className="panel-sin-titulo">Sin gestión</div>
+                  <div className="panel-sin-numero">{resumenSin.cantidad}</div>
+                  <div className="panel-sin-sub">
+                    {Math.round(fraccionSin * 100)} %
+                    {resumenSin.cantidad > 0 &&
+                      ` · más antigua ${resumenSin.masAntigua} ${resumenSin.masAntigua === 1 ? "día" : "días"}`}
+                  </div>
+                </div>
+              </div>
+
+              {resumenSin.tardes > 0 && (
+                <div className="panel-sin-pill">
+                  {resumenSin.tardes} con más de {DIAS_TARDE} días
+                </div>
+              )}
+
+              <div className="panel-sin-unidades">
+                <div className="panel-sin-titulo">Dónde se concentran</div>
+                {gruposUnidad.map((g) => (
+                  <div className="fila-unidad" key={g.id}>
+                    <div className="fila-unidad-top">
+                      <span>{g.nombre}</span>
+                      <b>{g.cantidad}</b>
+                    </div>
+                    <div className="barra-unidad">
+                      <div style={{ width: `${(g.cantidad / maxGrupo) * 100}%` }} />
+                    </div>
+                  </div>
+                ))}
+                {otrasUnidades > 0 && (
+                  <div className="fila-unidad">
+                    <div className="fila-unidad-top">
+                      <span>Otras unidades</span>
+                      <b>{otrasUnidades}</b>
+                    </div>
+                    <div className="barra-unidad">
+                      <div style={{ width: `${(otrasUnidades / maxGrupo) * 100}%` }} />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </button>
+
+            {otrasTarjetas.map((t) => {
               const r = resumenTarjeta(ordenes, t);
               return (
                 <button
@@ -452,11 +539,13 @@ guardarGestion(idDestino, {
                       ? "Sin órdenes"
                       : `Más antigua: ${r.masAntigua} ${r.masAntigua === 1 ? "día" : "días"}`}
                   </div>
-                  {r.tardes > 0 && (
-                    <div className="kpi-espera">
-                      {r.tardes} con más de {DIAS_TARDE} días
-                    </div>
-                  )}
+                  <div className="kpi-espera">
+                    {r.tardes > 0
+                      ? `${r.tardes} con más de ${DIAS_TARDE} días`
+                      : r.cantidad === 0
+                        ? "\u00A0"
+                        : "Ninguna atrasada"}
+                  </div>
                 </button>
               );
             })}
@@ -494,7 +583,7 @@ guardarGestion(idDestino, {
                   onChange={(e) => setEstadoFiltro(e.target.value)}
                 >
                   <option value="">Todos</option>
-                  {ESTADOS.map((e) => (
+                  {ordenarOpciones(ESTADOS, (e) => e.nombre).map((e) => (
                     <option key={e.nombre} value={e.nombre}>
                       {e.nombre}
                     </option>
@@ -508,7 +597,7 @@ guardarGestion(idDestino, {
                   onChange={(e) => setServicioFiltro(e.target.value)}
                 >
                   <option value="">Todos</option>
-                  {unidades.map((s) => (
+                  {ordenarOpciones(unidades).map((s) => (
                     <option key={s} value={s}>
                       {s}
                     </option>
@@ -705,8 +794,8 @@ guardarGestion(idDestino, {
             </div>
           </section>
 
-          
-  
+
+
 
           {/* Ventana "Detalles": datos fijos de la orden + su historial */}
           {detallesId && ordenes.some((o) => o.id === detallesId) && (

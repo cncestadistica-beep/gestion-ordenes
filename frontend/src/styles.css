@@ -2947,10 +2947,25 @@ tbody > tr.fila-seleccionada.fila-seleccionada > td:first-child {
   background-color: #dcf3f2;
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300706e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z'/></svg>");
 }
-/* 5. Esperando IPS */
+/* 5. Incompleto */
 .kpis > :nth-child(5)::after {
+  background-color: #e6eefc;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231f4f9a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/><path d='M14 2v6h6M9 15h6'/></svg>");
+}
+/* 6. Reporte / IPS */
+.kpis > :nth-child(6)::after {
   background-color: #eeeaf5;
   background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a2e60' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6M12 8v4M10 10h4'/></svg>");
+}
+/* 7. Resuelto / CNC */
+.kpis > :nth-child(7)::after {
+  background-color: #dff3e4;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23217a3c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M22 11.08V12a10 10 0 1 1-5.93-9.14'/><path d='M22 4 12 14.01l-3-3'/></svg>");
+}
+/* 8. Cerrado */
+.kpis > :nth-child(8)::after {
+  background-color: #e9e9ef;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23555566' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='18' height='11' rx='2'/><path d='M7 11V7a5 5 0 0 1 10 0v4'/></svg>");
 }
 
 /* Mensaje cuando no hay órdenes (o está cargando) */
@@ -3862,3 +3877,199 @@ tbody > tr.fila-clic:nth-child(even):hover td {
   margin-left: 8px;
 }
 
+/* Tarjetas de arriba: 4 y 4, más compactas */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.kpi {
+  min-height: 0;
+  padding: 16px 18px;
+}
+.kpi > strong {
+  margin: 4px 0 6px;
+  font-size: 38px;
+}
+.kpi-espera {
+  margin-top: 2px;
+}
+@media (max-width: 1000px) {
+  .kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* ===== PANEL SIN GESTIÓN + TARJETAS (versión final) ===== */
+.kpis-d {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+/* Las 6 tarjetas de estado: título arriba, número al centro, datos abajo */
+.kpis-d .kpi {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  text-align: left;
+}
+.kpis-d .kpi-top {
+  align-items: flex-start;
+  line-height: 1.2;
+  font-size: 12px;
+  font-weight: 600;
+}
+.kpis-d .kpi > strong {
+  margin: auto 0;
+  font-size: 38px;
+  line-height: 1;
+}
+.kpis-d .kpi-espera {
+  font-size: 11px;
+  line-height: 1.35;
+}
+.kpis-d .kpi-espera + .kpi-espera {
+  margin-top: 2px;
+}
+
+/* Panel de "Sin gestión" */
+.panel-sin {
+  grid-row: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  text-align: left;
+  font-family: inherit;
+  padding: 14px;
+  background: #fff;
+  border: 1px solid #dae6e6;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.panel-sin:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px #2346280b;
+}
+.panel-sin.activa {
+  border-color: #00aaa7;
+  box-shadow: 0 0 0 2px #00aaa733;
+  background: #f2fbfa;
+}
+.panel-sin-arriba {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.panel-sin-titulo {
+  font-size: 12px;
+  font-weight: 600;
+  color: #716b88;
+}
+.panel-sin-numero {
+  font-family: "Manrope", sans-serif;
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.1;
+  color: #a75443;
+}
+.panel-sin-sub {
+  font-size: 11px;
+  color: #716b88;
+}
+.dona-num {
+  font-size: 26px;
+  font-weight: 700;
+  fill: #2b2348;
+}
+.dona-txt {
+  font-size: 11px;
+  fill: #716b88;
+}
+.panel-sin-pill {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #faeae5;
+  color: #a75443;
+}
+.panel-sin-unidades {
+  border-top: 1px solid #dae6e6;
+  padding-top: 8px;
+}
+.fila-unidad {
+  margin-top: 6px;
+}
+.fila-unidad-top {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #716b88;
+  margin-bottom: 2px;
+}
+.fila-unidad-top b {
+  color: #2b2348;
+  font-weight: 600;
+}
+.barra-unidad {
+  height: 5px;
+  border-radius: 3px;
+  background: #e8f0f0;
+  overflow: hidden;
+}
+.barra-unidad > div {
+  height: 100%;
+  background: #dc3c3d;
+}
+
+/* En pantallas pequeñas: el panel arriba y las tarjetas en 2 columnas */
+@media (max-width: 900px) {
+  .kpis-d {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panel-sin {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+/* ===== Parte de arriba del panel de Sin gestión: más grande ===== */
+.panel-sin {
+  gap: 12px;
+}
+.panel-sin-arriba {
+  gap: 18px;
+}
+.panel-sin-arriba svg {
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+.dona-num {
+  font-size: 30px;
+}
+.dona-txt {
+  font-size: 12px;
+}
+.panel-sin-arriba .panel-sin-titulo {
+  font-size: 15px;
+}
+.panel-sin-arriba .panel-sin-numero {
+  font-size: 48px;
+}
+.panel-sin-arriba .panel-sin-sub {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.panel-sin-pill {
+  font-size: 14px;
+  padding: 5px 14px;
+}

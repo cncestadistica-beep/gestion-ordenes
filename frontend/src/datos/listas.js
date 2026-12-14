@@ -79,6 +79,23 @@ export const CAMPOS_GESTION = {
   observaciones: 'Observaciones',
 };
 
+// Ordena una lista en español (respeta tildes y ñ) para mostrarla.
+// - Si tiene 4 opciones o menos, la deja como está.
+// - "Otro" siempre va de último.
+// - No cambia la lista original: devuelve una copia ordenada.
+// - 'texto' sirve cuando las opciones son objetos (ej: e => e.nombre).
+const COMPARADOR = new Intl.Collator('es');
+
+export function ordenarOpciones(lista, texto = (x) => x) {
+  if (lista.length <= 4) return lista;
+  const esOtro = (x) => String(texto(x)).trim().toLowerCase() === 'otro';
+  const normales = lista
+    .filter((x) => !esOtro(x))
+    .sort((a, b) => COMPARADOR.compare(String(texto(a)), String(texto(b))));
+  const otros = lista.filter(esOtro);
+  return [...normales, ...otros];
+}
+
 // Datos de la etiqueta de un estado ('' = todavía sin gestión)
 export function infoEstado(nombre) {
   if (!nombre) return { nombre: SIN_GESTION, cerrado: false, clase: 'late' };
@@ -122,16 +139,19 @@ export const DIAS_TARDE = 7;
 export const TARJETAS = [
   { id: 'sin', nombre: 'Sin gestión', estados: [''], desde: 'fechaOrden' },
   {
-    id: 'pendientes',
-    nombre: 'Pendientes',
-    estados: ['PENDIENTE', 'PENDIENTE AGENDA'],
+    id: 'pendiente',
+    nombre: 'Pendiente',
+    estados: ['PENDIENTE', 'PENDIENTE AGENDA', 'PENDIENTE PATOLOGIA'],
     desde: 'fechaOrden',
   },
-  { id: 'llamar', nombre: 'Por llamar', estados: ['LLAMAR'], desde: 'respuestaTramite' },
+  { id: 'llamar', nombre: 'Llamar', estados: ['LLAMAR'], desde: 'respuestaTramite' },
+  { id: 'incompleto', nombre: 'Incompleto', estados: ['INCOMPLETO'], desde: 'respuestaTramite' },
+  { id: 'ips', nombre: 'Reporte / IPS', estados: ['REPORTE / IPS'], desde: 'respuestaTramite' },
+  { id: 'resuelto', nombre: 'Resuelto / CNC', estados: ['RESUELTO / CNC'], desde: 'respuestaTramite' },
   {
-    id: 'ips',
-    nombre: 'Esperando IPS',
-    estados: ['REPORTE / IPS'],
+    id: 'cerrado',
+    nombre: 'Cerrado',
+    estados: ['CERRADO', 'CERRADO / Autorizaciones'],
     desde: 'respuestaTramite',
   },
 ];
@@ -212,4 +232,43 @@ export function cargarListas(datos) {
   if (datos.frase_llamada && datos.frase_llamada.length) {
     reemplazar(OBSERVACIONES_LLAMADA, datos.frase_llamada.map((x) => x.valor));
   }
+}
+
+// ---------- Unidades agrupadas (panel de "Sin gestión") ----------
+
+// Cada grupo junta las unidades cuyo nombre empieza igual ('empieza')
+// y, si se indica, que además contengan una palabra ('contiene').
+export const GRUPOS_UNIDAD = [
+  { id: 'urgencias', nombre: 'Urgencias', empieza: 'URGENCIAS' },
+  { id: 'hospitalizacion', nombre: 'Hospitalización', empieza: 'HOSPITALIZACION' },
+  { id: 'cuidados-neonatal', nombre: 'Cuidados neonatal', empieza: 'CUIDADOS', contiene: 'NEONATAL' },
+  { id: 'cuidados-adultos', nombre: 'Cuidados adultos', empieza: 'CUIDADOS', contiene: 'ADULTOS' },
+  { id: 'partos', nombre: 'Sala de partos', empieza: 'SALA DE PARTOS' },
+  { id: 'observacion', nombre: 'Observación urgencias', empieza: 'OBSERVACION' },
+];
+
+// Quita tildes, pasa a mayúsculas y quita un número inicial ("05 URGENCIAS" -> "URGENCIAS")
+function normalizarUnidad(texto) {
+  return (texto || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase()
+    .trim()
+    .replace(/^\d+\s*/, '');
+}
+
+// Cuenta cuántas órdenes de la lista hay en cada grupo (de mayor a menor)
+export function contarPorGrupo(lista) {
+  const grupos = GRUPOS_UNIDAD.map((g) => ({ ...g, cantidad: 0 }));
+  let otras = 0;
+  lista.forEach((o) => {
+    const u = normalizarUnidad(o.unidad);
+    const grupo = grupos.find(
+      (g) => u.startsWith(g.empieza) && (!g.contiene || u.includes(g.contiene)),
+    );
+    if (grupo) grupo.cantidad++;
+    else otras++;
+  });
+  grupos.sort((a, b) => b.cantidad - a.cantidad);
+  return { grupos, otras };
 }
