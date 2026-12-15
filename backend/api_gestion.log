@@ -89,3 +89,14 @@ INFO:     10.95.8.10:0 - "PUT /api/gestion HTTP/1.1" 200 OK
 INFO:     10.95.8.10:0 - "GET /api/historial?formula=11520729&item=101 HTTP/1.1" 200 OK
 INFO:     10.95.8.10:0 - "PUT /api/gestion HTTP/1.1" 200 OK
 INFO:     10.95.8.10:0 - "GET /api/historial?formula=11520729&item=101 HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/yo HTTP/1.1" 401 Unauthorized
+INFO:     10.95.8.10:0 - "POST /api/login HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/listas HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/ordenes?mes=2026-12&pagina=1&por_pagina=200 HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/ordenes/filtros HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/ordenes?mes=2026-12&pagina=2&por_pagina=200 HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/yo HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/listas HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/ordenes?mes=2026-12&pagina=1&por_pagina=200 HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/ordenes?mes=2026-12&pagina=2&por_pagina=200 HTTP/1.1" 200 OK
+INFO:     10.95.8.10:0 - "GET /api/ordenes/filtros HTTP/1.1" 200 OK
