@@ -4,6 +4,7 @@ import "./styles.css";
 import TarjetaGestion from "./components/TarjetaGestion.jsx";
 import DetallesOrden from "./components/DetallesOrden.jsx";
 import Login from "./components/Login.jsx";
+import Indicadores from "./components/Indicadores.jsx";
 import { descargarExcel } from "./utilidades/excel.js";
 import { adaptarOrden, adaptarParaGuardar } from "./datos/adaptador.js";
 import {
@@ -86,6 +87,9 @@ function Panel({ onSalir }) {
   // Paginación de la tabla
   const [paginaElegida, setPaginaElegida] = useState(1);
   const [porPagina, setPorPagina] = useState(10);
+
+  // Pantalla que se ve en la zona central: "ordenes" | "indicadores"
+  const [vista, setVista] = useState("ordenes");
 
   // Si cambian los filtros, el mes o el tamaño de página, volvemos a la página 1
   useEffect(() => {
@@ -401,17 +405,34 @@ function Panel({ onSalir }) {
         </div>
         <p className="nav-heading">MENÚ</p>
         <nav>
-          <button className="active">Órdenes externas</button>
+          <button
+            className={vista === "ordenes" ? "active" : ""}
+            onClick={() => setVista("ordenes")}
+          >
+            Órdenes externas
+          </button>
+          <button
+            className={vista === "indicadores" ? "active" : ""}
+            onClick={() => setVista("indicadores")}
+          >
+            Indicadores
+          </button>
         </nav>
       </aside>
 
       <div className="workspace">
         <header className="topbar">
           <div className="breadcrumb">
-            Clínica <span>/</span> <b>Órdenes externas</b>
+            Clínica <span>/</span>{" "}
+            <b>{vista === "indicadores" ? "Indicadores" : "Órdenes externas"}</b>
           </div>
         </header>
 
+        {vista === "indicadores" ? (
+          <main>
+            <Indicadores />
+          </main>
+        ) : (
         <main>
           <div className="page-heading">
             <div>
@@ -819,6 +840,7 @@ function Panel({ onSalir }) {
             />
           )}
         </main>
+        )}
       </div>
     </div>
   );
