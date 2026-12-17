@@ -1,24 +1,55 @@
-/* Estilos SOLO de la pantalla Indicadores. Todas las clases empiezan con "ind-"
-   para no chocar con styles.css. */
-
-.ind-aviso {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 20px;
-  border-radius: 14px;
-  background: #fff;
-  border: 1px dashed #c9a227;
-  color: #5b5470;
-  font-size: 0.95rem;
+.ind {
+  --ind-verde: #0f9d7a;
+  --ind-amarillo: #d9a400;
+  --ind-rojo: #d64545;
+  --ind-gris: #9aa0ad;
+  --ind-teal: #0b8a85;
+  --ind-texto: #2b2340;
+  --ind-suave: #6b6580;
+  padding: 2rem 2.25rem 3rem;
+  color: var(--ind-texto);
 }
 
-.ind-etiqueta {
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: #fdf3d0;
-  color: #8a6d00;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.ind__etiqueta { margin: 0 0 .35rem; font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ind-teal); }
+.ind__titulo { margin: 0; font-size: 2.4rem; line-height: 1.1; }
+.ind__titulo span { color: var(--ind-teal); }
+.ind__sub { margin: .5rem 0 1.25rem; color: var(--ind-suave); }
+
+.ind__aviso { display: flex; align-items: center; gap: .75rem; padding: .8rem 1rem; border: 1px dashed #d9b84a; border-radius: 12px; background: #fff; font-size: .85rem; color: var(--ind-suave); }
+.ind__chip { padding: .15rem .55rem; border-radius: 999px; background: #fdf0b8; color: #6b5200; font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+
+.ind__mes { display: inline-flex; align-items: center; gap: .5rem; margin: 1.5rem 0 1.25rem; }
+.ind__mes-btn { width: 2.4rem; height: 2.4rem; border: 1px solid #d9d6e3; border-radius: 10px; background: #fff; font-size: 1.3rem; line-height: 1; cursor: pointer; color: var(--ind-texto); }
+.ind__mes-btn:hover:not(:disabled) { background: #eef8f7; border-color: var(--ind-teal); }
+.ind__mes-btn:disabled { opacity: .35; cursor: not-allowed; }
+.ind__mes-select { height: 2.4rem; padding: 0 .9rem; border: 1px solid #d9d6e3; border-radius: 10px; background: #fff; font: inherit; font-weight: 600; color: var(--ind-texto); }
+.ind__mes-btn:focus-visible, .ind__mes-select:focus-visible { outline: 2px solid var(--ind-teal); outline-offset: 2px; }
+
+.ind__rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+
+.ind__tarjeta { display: flex; flex-direction: column; gap: .35rem; padding: 1.1rem 1.2rem; border: 1px solid #e4e1ee; border-left: 5px solid var(--ind-gris); border-radius: 14px; background: #fff; }
+.ind__tarjeta--verde { border-left-color: var(--ind-verde); }
+.ind__tarjeta--amarillo { border-left-color: var(--ind-amarillo); }
+.ind__tarjeta--rojo { border-left-color: var(--ind-rojo); }
+
+.ind__tarjeta-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.ind__tarjeta-cab h2 { margin: 0; font-size: .95rem; font-weight: 600; color: var(--ind-suave); }
+.ind__luz { flex: none; width: 14px; height: 14px; margin-top: .2rem; border-radius: 50%; background: var(--ind-gris); }
+.ind__luz--verde { background: var(--ind-verde); }
+.ind__luz--amarillo { background: var(--ind-amarillo); }
+.ind__luz--rojo { background: var(--ind-rojo); }
+
+.ind__valor { margin: .25rem 0 0; font-size: 2.2rem; font-weight: 700; line-height: 1.1; }
+.ind__estado { margin: 0; font-size: .85rem; font-weight: 600; }
+.ind__tarjeta--verde .ind__estado { color: var(--ind-verde); }
+.ind__tarjeta--amarillo .ind__estado { color: #9a7500; }
+.ind__tarjeta--rojo .ind__estado { color: var(--ind-rojo); }
+
+.ind__pie { display: flex; flex-direction: column; gap: .15rem; margin-top: .6rem; padding-top: .6rem; border-top: 1px solid #eeecf4; font-size: .78rem; color: var(--ind-suave); }
+.ind__cambio--bien { color: var(--ind-verde); }
+.ind__cambio--mal { color: var(--ind-rojo); }
+
+@media (max-width: 640px) {
+  .ind { padding: 1.25rem 1rem 2rem; }
+  .ind__titulo { font-size: 1.9rem; }
 }
